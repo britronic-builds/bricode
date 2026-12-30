@@ -95,10 +95,7 @@ const EXPECTED: Record<string, Record<string, { picture: string; tiles: Tile[] }
         ["drawn/color-pink", { op: "rgb.set", dev: "star1", color: "pink" }],
       ],
     },
-    panel1: {
-      picture: "base/buttons",
-      tiles: [["base/button-yellow"], ["base/button-green"], ["base/button-blue"]],
-    },
+    // `panel1` has only buttons of its own: nothing to try out here.
     // Offline: tapping sends nothing.
     speaker1: { picture: "base/sound", tiles: [["base/note"], ["base/note"]] },
   },
@@ -443,12 +440,6 @@ test("shows what the sensors see", async ({ page }) => {
     await emulate(page, { t: "state", dev: "sensor1", key: "distance", value: distance });
     await expect(seen.nth(1)).toHaveAttribute("data-icon", `base/when-${icon}`);
   }
-});
-
-test("flashes a pressed button of the device", async ({ page }) => {
-  await openEditor(page, "lights");
-  await emulate(page, { t: "state", dev: "panel1", key: "button", value: "green" });
-  await expect(page.locator(".bc-flash img")).toHaveAttribute("data-icon", "base/button-green");
 });
 
 test("a device that is offline is pale and answers with a picture", async ({ page }) => {

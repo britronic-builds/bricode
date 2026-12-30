@@ -574,7 +574,7 @@ body:has(> .bricode) {
   display: none;
 }
 /* A coupling to the tile before: this is one row, also over several lines */
-.bc-chain > :not(.bc-start)::before {
+.bc-chain > :not(:first-child)::before {
   content: "";
   position: absolute;
   top: calc(50% - 5px);
@@ -748,6 +748,92 @@ body:has(> .bricode) {
   opacity: 0.9;
   rotate: 4deg;
   box-shadow: 0 10px 18px rgb(38 50 56 / 35%);
+}
+
+/* Built on level 2: here it can only be started. */
+.bc-chain.bc-fixed > :not(.bc-start) {
+  opacity: 0.5;
+}
+
+/* Level 2: rows below each other, each with its trigger in front */
+
+.bc-rows {
+  --chain-tile: 96px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The last tiles stay clear of the edge: small pictures stick out of them. */
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 10px 12px 10px 6px;
+}
+.bc-line {
+  flex: none;
+  overflow: visible;
+  padding: 14px 14px 16px;
+  border: 4px solid transparent;
+  border-radius: 28px;
+  background: #d8e5eb;
+}
+/* Gets the tiles that are tapped on the shelf. */
+.bc-line.bc-current {
+  border-color: var(--ink);
+  background: #f6fafb;
+}
+.bc-line.bc-lifted {
+  opacity: 0.35;
+}
+.bc-when,
+.bc-run {
+  border-color: #43a047;
+  background: #dcedc8;
+}
+/* A tab on the left: here a row begins. */
+.bc-when {
+  border-left-width: 12px;
+}
+/* The program runs, and this row waits for its trigger. */
+.bc-when.bc-waiting-for {
+  border-color: var(--ink);
+  animation: bc-wait 1s ease-in-out infinite alternate;
+}
+@keyframes bc-wait {
+  to {
+    background: var(--lit);
+  }
+}
+.bc-row-gap {
+  flex: none;
+  height: 10px;
+  margin-block: -10px;
+  border-radius: 5px;
+  background: var(--ink);
+}
+.bc-level2 .bc-places > .bc-run {
+  grid-column: 1 / -1;
+  width: auto;
+  height: 72px;
+}
+@media (min-width: 641px) and (max-height: 780px) {
+  .bc-level2 .bc-places {
+    grid-template-columns: repeat(3, 64px);
+  }
+}
+.bc-run .bc-picture {
+  width: 56px;
+  margin: auto;
+}
+.bc-run[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lit);
+}
+/* Triggers of different devices are together, so here each has to say whose it is. */
+.bc-shelf .bc-triggers .bc-who {
+  display: block;
+}
+.bc-group.bc-triggers {
+  background: #c5e1a5;
 }
 
 /* Driving by hand: the parts of the motor control become cells of the bar. The stop button stays

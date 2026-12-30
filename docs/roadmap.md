@@ -25,9 +25,10 @@ delivered is described by the code, `CHANGELOG.md` and [decisions.md](decisions.
 | KB-04 | Web skeleton, base icon set, level 0, choice of level in the parent area | KB-01 | done |
 | KB-05 | Simulator: engine as WebAssembly, devices from the manifest as pictures that can be operated | KB-02, KB-04 | open |
 | KB-06 | Editor level 1 (picture chain) | KB-04 | done |
-| KB-07 | Editor level 2 (when-then) | KB-06 | open |
+| KB-07 | Editor level 2 (when-then): rows with triggers, waiting for a trigger, positions | KB-06 | done |
 | KB-08 | Editor level 3 (Blockly), same pictures, switching between the levels | KB-07, KB-03 | open |
 | KB-09 | Publication: release procedure, web package as a release file, guide "connecting your own project", Library Manager | everything | open |
+| KB-10 | Editor level 2, second part: repeat bracket around a part of a row, numbers with a keypad | KB-07 | open |
 
 ## Order
 
@@ -35,11 +36,10 @@ delivered is described by the code, `CHANGELOG.md` and [decisions.md](decisions.
   simulator.
 - No package needs hardware. Acceptance on the real device happens in the embedding
   project.
-- Wish from the first tries: several programs side by side, as a mode of its own. KB-07
-  covers that: every row is a rule, and all rows with a start flag run at the same time.
-  Format and engine can already do it. It does not go into the picture chain (KB-06).
-- Before KB-07 the open design questions from [concept.md](concept.md) should be settled
-  with a child at the simulator.
+- Wish from the first tries: several programs side by side. KB-07 covers that: every row is
+  a rule, and all rows with a start flag run at the same time.
+- KB-07 came before the open design questions from [concept.md](concept.md) were settled
+  with a child (K65). KB-10 should wait for what children do with level 2.
 
 ## Starting a session
 

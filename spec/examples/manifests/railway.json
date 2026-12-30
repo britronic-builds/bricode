@@ -110,6 +110,24 @@
           ]
         }
       }
+    },
+    {
+      "role": "remote1",
+      "name": "Remote control",
+      "icon": "remote",
+      "online": true,
+      "caps": {
+        "buttons": {
+          "buttons": [
+            { "name": "a-plus", "icon": "remote-a-plus" },
+            { "name": "a-stop", "icon": "remote-a-stop" },
+            { "name": "a-minus", "icon": "remote-a-minus" },
+            { "name": "b-plus", "icon": "remote-b-plus" },
+            { "name": "b-stop", "icon": "remote-b-stop" },
+            { "name": "b-minus", "icon": "remote-b-minus" }
+          ]
+        }
+      }
     }
   ]
 }

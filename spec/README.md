@@ -71,7 +71,7 @@ second.
 - `examples/manifests/`: a railway (`train`), fairy lights (`lights`, level 2 at most, uses
   the defaults for symbols), a robot arm (`arm`) and a train with a touch display and lamps
   (`station`: actions that wait for the child, light effects) and one with as many tiles as a
-  screen can take (`railway`).
+  screen can take and a remote control (`railway`).
 - `examples/programs/<manifest>/`: programs for that manifest; the file name starts with the
   level.
 - `examples/api/`: a session, message by message.
@@ -153,11 +153,11 @@ fails if an element is unused or this list is outdated.
 
 | Element | Files | For example |
 |---|---|---|
-| `when start` | 66 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/lights/1-good-night.json` |
+| `when start` | 67 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/lights/1-good-night.json` |
 | `when color` | 12 | `examples/programs/train/2-red-means-stop.json`, `examples/programs/train/3-three-laps.json` |
 | `when near` | 6 | `examples/programs/train/2-red-means-stop.json`, `vectors/level2/03-state-before-start.json` |
 | `when far` | 2 | `vectors/level2/12-near-far-hysteresis.json`, `vectors/level2/13-first-reading.json` |
-| `when button` | 5 | `examples/programs/lights/2-button-lights.json`, `vectors/level2/04-restart-on-trigger.json` |
+| `when button` | 6 | `examples/programs/lights/2-button-lights.json`, `examples/programs/railway/2-remote-control.json` |
 | `when event` | 5 | `examples/programs/arm/3-slow-near-the-hand.json`, `examples/programs/train/2-red-means-stop.json` |
 | `when timer` | 4 | `examples/programs/arm/3-slow-near-the-hand.json`, `vectors/level3/07-timer.json` |
 | `when message` | 4 | `examples/programs/train/3-three-laps.json`, `vectors/level3/04-message.json` |
@@ -166,15 +166,15 @@ fails if an element is unused or this list is outdated.
 
 | Element | Files | For example |
 |---|---|---|
-| `motor.run` | 42 | `examples/programs/arm/3-slow-near-the-hand.json`, `examples/programs/railway/1-lights-and-horn.json` |
-| `motor.stop` | 25 | `examples/programs/railway/1-lights-and-horn.json`, `examples/programs/station/1-all-aboard.json` |
+| `motor.run` | 43 | `examples/programs/arm/3-slow-near-the-hand.json`, `examples/programs/railway/1-lights-and-horn.json` |
+| `motor.stop` | 26 | `examples/programs/railway/1-lights-and-horn.json`, `examples/programs/railway/2-remote-control.json` |
 | `wait` | 53 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/arm/3-slow-near-the-hand.json` |
 | `light.set` | 10 | `examples/programs/lights/1-good-night.json`, `examples/programs/lights/2-button-lights.json` |
-| `rgb.set` | 29 | `examples/programs/lights/1-rainbow.json`, `examples/programs/lights/2-button-lights.json` |
-| `sound.play` | 25 | `examples/programs/lights/2-button-lights.json`, `examples/programs/railway/1-lights-and-horn.json` |
+| `rgb.set` | 30 | `examples/programs/lights/1-rainbow.json`, `examples/programs/lights/2-button-lights.json` |
+| `sound.play` | 26 | `examples/programs/lights/2-button-lights.json`, `examples/programs/railway/1-lights-and-horn.json` |
 | `act` | 14 | `examples/programs/arm/3-slow-near-the-hand.json`, `examples/programs/railway/1-lights-and-horn.json` |
 | `repeat` | 17 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/lights/1-good-night.json` |
-| `wait.until` | 7 | `examples/programs/arm/2-pick-and-place.json`, `vectors/level2/10-until-color.json` |
+| `wait.until` | 8 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/railway/2-remote-control.json` |
 | `position.set` | 6 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/train/2-red-means-stop.json` |
 | `stop.all` | 2 | `examples/programs/lights/2-button-lights.json`, `vectors/level2/14-stop-all.json` |
 | `if` | 4 | `examples/programs/train/3-three-laps.json`, `vectors/level3/01-if-else.json` |
@@ -186,7 +186,7 @@ fails if an element is unused or this list is outdated.
 
 | Element | Files | For example |
 |---|---|---|
-| `speed: symbol` | 35 | `examples/programs/railway/1-lights-and-horn.json`, `examples/programs/station/1-all-aboard.json` |
+| `speed: symbol` | 36 | `examples/programs/railway/1-lights-and-horn.json`, `examples/programs/railway/2-remote-control.json` |
 | `speed: number` | 2 | `vectors/level2/17-numbers.json`, `vectors/level2/18-number-limits.json` |
 | `speed: expression` | 5 | `examples/programs/arm/3-slow-near-the-hand.json`, `vectors/level3/03-variables-reset.json` |
 | `duration: symbol` | 47 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/arm/3-slow-near-the-hand.json` |
@@ -201,7 +201,7 @@ fails if an element is unused or this list is outdated.
 | `count: number` | 7 | `examples/programs/lights/1-good-night.json`, `examples/programs/lights/2-button-lights.json` |
 | `count: forever` | 9 | `examples/programs/arm/2-pick-and-place.json`, `examples/programs/lights/1-rainbow.json` |
 | `count: expression` | 1 | `vectors/level3/16-calculated-count.json` |
-| `color: name` | 29 | `examples/programs/lights/1-rainbow.json`, `examples/programs/lights/2-button-lights.json` |
+| `color: name` | 30 | `examples/programs/lights/1-rainbow.json`, `examples/programs/lights/2-button-lights.json` |
 
 **Expressions**
 
@@ -239,7 +239,7 @@ fails if an element is unused or this list is outdated.
 | `until color` | 2 | `vectors/level2/10-until-color.json`, `vectors/level2/26-hold-not-across-rules.json` |
 | `until near` | 2 | `examples/programs/arm/2-pick-and-place.json`, `vectors/level2/11-until-near-already.json` |
 | `until far` | 1 | `vectors/level2/11-until-near-already.json` |
-| `until button` | 1 | `vectors/level2/21-until-button.json` |
+| `until button` | 2 | `examples/programs/railway/2-remote-control.json`, `vectors/level2/21-until-button.json` |
 | `until event` | 1 | `vectors/level2/19-missing-dev-everywhere.json` |
 | `until message` | 1 | `vectors/level3/19-until-message.json` |
 | `parameter speed` | 3 | `examples/programs/arm/3-slow-near-the-hand.json`, `vectors/level2/25-action-parameters.json` |

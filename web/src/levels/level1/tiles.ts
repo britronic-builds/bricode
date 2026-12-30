@@ -1,9 +1,10 @@
-// The tiles of the picture chain, made from the manifest. Every kind of tile has a list of
+// The tiles of levels 1 and 2, made from the manifest. Every kind of tile has a list of
 // variants; tapping a tile in the chain goes to the next one.
 
 import {
   BRIGHTNESS_SYMBOLS,
   capabilitiesOf,
+  type Condition,
   DURATION_SYMBOLS,
   durationsOf,
   levelsOf,
@@ -14,23 +15,42 @@ import {
   type Manifest,
   type Param,
   type Step,
+  type Trigger,
 } from "../../core";
 import { distinguish, type Icons, type Numbered, type Picture } from "../../ui/icons";
 
-/** One form of a tile: the step it stands for and how it looks. */
-export interface Variant {
-  step: Step;
+/** How a tile looks. */
+export interface Look {
   picture: Numbered;
   /** Small pictures at the lower edge: speed, parameters of an action. */
   values: Numbered[];
 }
 
-/** A tile of the shelf with all the forms it can take in the chain. */
-export interface Kind {
-  /** Undefined for waiting, which needs no device. */
+/** One form of a tile: the step it stands for and how it looks. */
+export interface Variant extends Look {
+  step: Step;
+}
+
+/** One form of the tile that a row of level 2 begins with. */
+export interface TriggerVariant extends Look {
+  when: Trigger;
+}
+
+/** What tiles for steps and for triggers have in common. */
+export interface Owned {
+  /** Undefined for what needs no device, like waiting. */
   device?: Device;
   /** Picture of the device, if another one has the same tile. */
   owner?: Numbered;
+}
+
+/** A trigger with all the forms it can take. */
+export interface TriggerKind extends Owned {
+  variants: TriggerVariant[];
+}
+
+/** A tile of the shelf with all the forms it can take in the chain. */
+export interface Kind extends Owned {
   variants: Variant[];
   /** The tile for a step with a number, as a recording has them; undefined if it does not fit. */
   exact?(step: Step): Variant | undefined;
@@ -42,8 +62,11 @@ export interface Group {
   kinds: Kind[];
 }
 
-/** All tiles the manifest allows: first waiting, then one group per device. */
-export function groupsOf(manifest: Manifest, icons: Icons): Group[] {
+/** The levels that show tiles. */
+export type TileLevel = 1 | 2;
+
+/** All tiles the manifest allows on this level: first waiting, then one group per device. */
+export function groupsOf(manifest: Manifest, icons: Icons, level: TileLevel = 1): Group[] {
   const pictures = distinguish(manifest.devices.map((device) => icons.device(device)));
   const durations = durationsOf(manifest);
   const waiting: Kind = {
@@ -60,22 +83,121 @@ export function groupsOf(manifest: Manifest, icons: Icons): Group[] {
   };
   const groups: Group[] = manifest.devices.map((device, index) => ({
     device: { role: device.role, picture: pictures[index] as Numbered },
-    kinds: kindsOf(device, icons),
+    kinds: [
+      ...kindsOf(device, icons, level),
+      ...(level === 2 ? triggerKindsOf(device, icons).map((kind) => waitUntil(kind, icons)) : []),
+    ],
   }));
-  // Two trains drive with the same picture: then the tile has to show which one is meant.
-  const actionOf = ({ variants }: Kind) => JSON.stringify({ ...variants[0]?.step, dev: "" });
-  const actions = groups.flatMap(({ kinds }) => kinds.map(actionOf));
-  for (const { device, kinds } of groups) {
-    for (const kind of kinds) {
-      const same = actions.filter((action) => action === actionOf(kind));
-      if (device && same.length > 1) kind.owner = device.picture;
-    }
+  const general = [waiting];
+  if (level === 2) {
+    const stop: Variant = {
+      step: { op: "stop.all" },
+      picture: { picture: icons.get("stop") },
+      values: [],
+    };
+    general.push({ variants: [stop] });
   }
-  return [{ kinds: [waiting] }, ...groups.filter(({ kinds }) => kinds.length > 0)];
+  // Two trains drive with the same picture: then the tile has to show which one is meant.
+  markOwners(
+    groups.flatMap(({ kinds }) => kinds),
+    ({ variants }) => variants[0]?.step,
+    manifest,
+    pictures,
+  );
+  return [{ kinds: general }, ...groups.filter(({ kinds }) => kinds.length > 0)];
 }
 
+/** All triggers a row of level 2 can begin with: first the start, then those of the devices. */
+export function triggersOf(manifest: Manifest, icons: Icons): TriggerKind[] {
+  const pictures = distinguish(manifest.devices.map((device) => icons.device(device)));
+  const kinds = manifest.devices.flatMap((device) => triggerKindsOf(device, icons));
+  markOwners(kinds, ({ variants }) => variants[0]?.when, manifest, pictures);
+  const start: TriggerVariant = {
+    when: { type: "start" },
+    picture: { picture: icons.get("start") },
+    values: [],
+  };
+  return [{ variants: [start] }, ...kinds];
+}
+
+/** Gives tiles the picture of their device if another device has the same tile. */
+function markOwners<K extends Owned>(
+  kinds: readonly K[],
+  contentOf: (kind: K) => object | undefined,
+  { devices }: Manifest,
+  pictures: readonly Numbered[],
+): void {
+  const texts = kinds.map((kind) =>
+    JSON.stringify(contentOf(kind), (key, value: unknown) => (key === "dev" ? "" : value)),
+  );
+  kinds.forEach((kind, index) => {
+    if (texts.filter((text) => text === texts[index]).length < 2) return;
+    const picture = pictures[devices.findIndex(({ role }) => role === kind.device?.role)];
+    if (picture) kind.owner = picture;
+  });
+}
+
+/** The triggers of one device, one kind per capability that reports something. */
+function triggerKindsOf(device: Device, icons: Icons): TriggerKind[] {
+  const { role: dev, caps } = device;
+  const kinds: TriggerKind[] = [];
+  const add = (variants: TriggerVariant[]) => {
+    if (variants.length > 0) kinds.push({ device, variants });
+  };
+  for (const cap of capabilitiesOf(device)) {
+    if (cap === "color-sensor") {
+      const colors = caps["color-sensor"]?.colors ?? [];
+      const pictures = distinguish(colors.map((color) => icons.color(color)));
+      add(
+        colors.map((color, index) => ({
+          when: { type: "color", dev, color },
+          picture: { picture: icons.get("when-color") },
+          values: [pictures[index] as Numbered],
+        })),
+      );
+    } else if (cap === "distance-sensor") {
+      add(
+        (["near", "far"] as const).map((type) => ({
+          when: { type, dev },
+          picture: { picture: icons.get(`when-${type}`) },
+          values: [],
+        })),
+      );
+    } else if (cap === "buttons") {
+      const buttons = caps.buttons?.buttons ?? [];
+      const pictures = distinguish(buttons.map((button) => icons.named("button", button)));
+      add(
+        buttons.map(({ name }, index) => ({
+          when: { type: "button", dev, button: name },
+          picture: pictures[index] as Numbered,
+          values: [],
+        })),
+      );
+    } else if (cap === "custom") {
+      const events = (caps.custom?.events ?? []).filter(({ level = 2 }) => level <= 2);
+      const pictures = distinguish(events.map((event) => icons.named("custom", event)));
+      events.forEach(({ name }, index) =>
+        add([
+          { when: { type: "event", dev, name }, picture: pictures[index] as Numbered, values: [] },
+        ]),
+      );
+    }
+  }
+  return kinds;
+}
+
+/** The tile that waits in the middle of a row until this trigger fires. */
+const waitUntil = ({ device, variants }: TriggerKind, icons: Icons): Kind => ({
+  ...(device && { device }),
+  variants: variants.map(({ when, picture, values }) => ({
+    step: { op: "wait.until", until: when as Condition },
+    picture: { picture: icons.get("wait-until") },
+    values: [picture, ...values],
+  })),
+});
+
 /** The tiles of one device, one kind per action it offers. */
-function kindsOf(device: Device, icons: Icons): Kind[] {
+function kindsOf(device: Device, icons: Icons, level: TileLevel): Kind[] {
   const { role: dev, caps } = device;
   const kinds: Kind[] = [];
   const add = (variants: Variant[], exact?: Kind["exact"]) => {
@@ -92,7 +214,7 @@ function kindsOf(device: Device, icons: Icons): Kind[] {
       })),
     );
   };
-  // `position` begins with level 2, sensors only report.
+  // Sensors and buttons only report.
   for (const cap of capabilitiesOf(device)) {
     if (cap === "motor" && caps.motor) {
       const table = speedsOf(caps.motor);
@@ -136,10 +258,19 @@ function kindsOf(device: Device, icons: Icons): Kind[] {
           icons.named("sound", sound),
         ]),
       );
+    } else if (cap === "position" && caps.position && level === 2) {
+      const { positions, ...range } = caps.position;
+      addChoice(
+        Object.entries(positions).map(([pos, value = range.min]) => [
+          { op: "position.set", dev, pos },
+          icons.position(pos, value, range),
+        ]),
+      );
     } else if (cap === "custom") {
       // A count is always a number, and a number makes a program level 2.
       const actions = (caps.custom?.actions ?? []).filter(
-        ({ level = 1, params = [] }) => level === 1 && params.every(({ type }) => type !== "count"),
+        ({ level: lowest = 1, params = [] }) =>
+          lowest <= level && (level === 2 || params.every(({ type }) => type !== "count")),
       );
       const pictures = distinguish(actions.map((action) => icons.named("custom", action)));
       actions.forEach(({ name, params = [] }, index) => {
@@ -164,9 +295,12 @@ function kindsOf(device: Device, icons: Icons): Kind[] {
   return kinds;
 }
 
+/** The counts there are pictures for. */
+const COUNTS = [1, 2, 3, 4, 5, 6];
+
 /** One value of a parameter and its picture. */
 interface Value {
-  value: string;
+  value: string | number;
   picture: Numbered;
 }
 
@@ -181,7 +315,7 @@ function combinations(params: readonly Param[], icons: Icons): Value[][] {
 
 /** The values a child can choose for one parameter of a custom action. */
 function valuesOf(param: Param, icons: Icons): Value[] {
-  const entries = ((): [string, Picture][] => {
+  const entries = ((): [string | number, Picture][] => {
     switch (param.type) {
       case "speed":
         return offered(SPEED_SYMBOLS, speedsOf(param)).map((s) => [s, icons.get(`speed-${s}`)]);
@@ -195,7 +329,7 @@ function valuesOf(param: Param, icons: Icons): Value[] {
           icons.position(name, value, param),
         ]);
       case "count":
-        return [];
+        return COUNTS.map((count) => [count, icons.get(`count-${count}`)]);
     }
   })();
   const pictures = distinguish(entries.map(([, picture]) => picture));
@@ -203,7 +337,7 @@ function valuesOf(param: Param, icons: Icons): Value[] {
 }
 
 /** What is read aloud and what a screen reader says. */
-export function textOf({ picture, values }: Variant): string {
+export function textOf({ picture, values }: Look): string {
   return [picture, ...values]
     .map(({ picture: { text }, count }) => (count ? `${text} ${count}` : text))
     .join(", ");
@@ -241,6 +375,19 @@ export function findVariant(
       const exact = kind.exact?.(step as Step);
       if (exact) return { kind: { ...kind, variants: [exact, ...kind.variants] }, index: 0 };
     }
+  }
+  return undefined;
+}
+
+/** Finds the tile for a trigger; undefined if the device does not offer it (any more). */
+export function findTrigger(
+  kinds: readonly TriggerKind[],
+  when: unknown,
+): { kind: TriggerKind; index: number } | undefined {
+  const wanted = JSON.stringify(when);
+  for (const kind of kinds) {
+    const index = kind.variants.findIndex((variant) => JSON.stringify(variant.when) === wanted);
+    if (index >= 0) return { kind, index };
   }
   return undefined;
 }

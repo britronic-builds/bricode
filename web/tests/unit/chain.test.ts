@@ -4,6 +4,8 @@ import {
   chainProgram,
   finishProgram,
   LIMITS,
+  programRows,
+  rowsProgram,
   runAtOnce,
   simultaneous,
   stepsBetween,
@@ -13,7 +15,7 @@ import {
   type Program,
   type Step,
 } from "../../src/core";
-import { findVariant, groupsOf } from "../../src/levels/level1/tiles";
+import { findTrigger, findVariant, groupsOf, triggersOf } from "../../src/levels/level1/tiles";
 import { Icons } from "../../src/ui/icons";
 import { manifestOf, manifests, readAll } from "./spec-files";
 
@@ -166,6 +168,41 @@ describe.each(Object.keys(manifests))("tiles for %s", (name) => {
       expect(finishProgram(program, manifest).level).toBe(1);
     }
     expect(new Set(variants.map(({ step }) => JSON.stringify(step))).size).toBe(variants.length);
+  });
+
+  test("every variant of level 2 is valid, every trigger can start a row", () => {
+    if (manifest.maxLevel < 2) return;
+    const icons = new Icons([], "en");
+    const triggers = triggersOf(manifest, icons).flatMap((kind) => kind.variants);
+    const steps = groupsOf(manifest, icons, 2)
+      .flatMap(({ kinds }) => kinds.flatMap((kind) => kind.variants))
+      .map(({ step }) => step);
+    for (const { when } of triggers) {
+      const program = finishProgram(rowsProgram([{ when, steps: [], count: 1 }]), manifest);
+      expect(program.level).toBe(when.type === "start" ? 1 : 2);
+    }
+    for (const step of steps) {
+      expect(finishProgram(chainProgram({ steps: [step], count: 1 }), manifest).level).toBeLessThan(
+        3,
+      );
+    }
+    expect(new Set(steps.map((step) => JSON.stringify(step))).size).toBe(steps.length);
+  });
+
+  test("the examples of level 2 that are rows can be built", () => {
+    const icons = new Icons([], "en");
+    const higher = groupsOf(manifest, icons, 2);
+    const triggers = triggersOf(manifest, icons);
+    const examples = readAll<Program>("examples", "programs", name).map(({ data }) => data);
+    for (const row of examples.flatMap((program) => programRows(program) ?? [])) {
+      expect(findTrigger(triggers, row.when), JSON.stringify(row.when)).toBeDefined();
+      for (const it of row.steps) {
+        // The editor leaves the default out.
+        const { dir, ...rest } = it as Step & { dir?: string };
+        const step = dir === "fwd" ? rest : it;
+        expect(findVariant(higher, step), JSON.stringify(step)).toBeDefined();
+      }
+    }
   });
 
   test("a full chain stays far below the limits of the format", () => {

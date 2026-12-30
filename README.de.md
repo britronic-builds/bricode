@@ -34,8 +34,8 @@ oder unterstützt.
 
 Stand: Die Verträge in [spec/](spec/README.md) sind festgelegt. Die Engine führt Programme
 der Stufen 1 und 2 aus. Der Editor ([web/](web/README.md)) hat Stufe 0 (direkte Steuerung
-ohne Programme), Stufe 1 (Bilderkette) und den Elternbereich. Stufe 2, Stufe 3 und der
-Simulator fehlen noch. Siehe [docs/roadmap.md](docs/roadmap.md) und
+ohne Programme), Stufe 1 (Bilderkette), Stufe 2 (Wenn-Dann) und den Elternbereich. Stufe 3
+und der Simulator fehlen noch. Siehe [docs/roadmap.md](docs/roadmap.md) und
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Entwicklung

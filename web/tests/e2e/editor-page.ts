@@ -73,3 +73,34 @@ export async function openParentArea(page: Page): Promise<Locator> {
   await expect(parent).toBeVisible();
   return parent;
 }
+
+/** The tile of the shelf with this big picture. */
+export const shelfTile = (page: Page, icon: string) =>
+  page.locator(".bc-shelf .bc-tile").filter({
+    has: page.locator(`.bc-picture:not(.bc-values *, .bc-who *) > [data-icon$="/${icon}"]`),
+  });
+
+export async function center(target: Locator) {
+  const box = await target.boundingBox();
+  if (!box) throw new Error("not visible");
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+export type Point = { x: number; y: number };
+
+/** Drags with one finger. `during` runs before the finger is lifted. */
+export async function drag(page: Page, from: Point, to: Point, during?: () => Promise<void>) {
+  const session = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", point?: Point) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: point ? [{ ...point, id: 1 }] : [],
+    });
+  await send("touchStart", from);
+  for (let i = 1; i <= 8; i++) {
+    const at = (a: number, b: number) => a + ((b - a) * i) / 8;
+    await send("touchMove", { x: at(from.x, to.x), y: at(from.y, to.y) });
+  }
+  await during?.();
+  await send("touchEnd");
+}

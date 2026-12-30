@@ -3,6 +3,19 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Editor level 0 leaves out devices that have nothing but buttons.
+
+### Added
+
+- Editor level 2 (when-then): several rows, each with a trigger from the manifest, tiles that
+  wait for a trigger, positions and own actions of level 2. Levels 1 and 2 share the six
+  places. Pictures for a remote control in `example-train`, and one in the example manifest
+  `railway`.
+
 ## [0.1.0] - 2026-12-30
 
 First release. "Changed" refers to development builds that were called `kidblocks`.

@@ -49,14 +49,15 @@ stay the same, so that the transition feels familiar: the tile becomes a row, th
 becomes a block.
 
 **Moving down.** If a program contains elements of a higher level, the lower level shows
-it and lets it be started, but not changed. Exception: numbers for speed and duration in
+it and lets it be started, but not changed. Level 1 then shows the row with the start, pale. Exception: numbers for speed and duration in
 a simple row, as a recording contains them, can be edited in level 1.
 
 ### Level 0 – trying out
 
 One large control per capability of the device: the motor as three pictures (back · stop ·
 forward) or as a slider, light on/off, colour as blobs of colour, sound as a picture. It
-serves for getting to know the device and as a test page.
+serves for getting to know the device and as a test page. A device that has nothing but
+buttons of its own, like a remote control, is left out.
 
 ### Level 1 – picture chain
 
@@ -116,9 +117,23 @@ Several rows below each other. Every row begins with a trigger tile.
  🏁   ▶ [🚂→ 🐢]
 ```
 
-In addition: a wait-until tile, a repeat bracket around a part of the row, actuators with
-positions (left · middle · right), numbers as an alternative to amounts (keypad with
-large digits, the dots are shown as well).
+The triggers lie on the shelf, on a green group with a broad edge on the left. Tapping one
+adds a row, dragging one puts the row between others. In the row, a tap on the trigger goes
+through its forms (the buttons of a remote control, the colours); dragging it moves the row or
+throws it away. The chosen row has a dark frame: it gets the tiles tapped on the shelf. Every
+row has its own repeat arrow.
+
+A large green flag above the places starts all rows. Rows with a start flag begin at once, all
+at the same time; the others blink until their trigger fires. A button pressed on the device
+makes the triggers flash that it belongs to, also before the start, so that a child finds the
+right one.
+
+In addition: a wait-until tile per trigger, a tile that stops everything, and actuators with
+positions (left · middle · right). Levels 1 and 2 share the six places; a chain opens on
+level 2 as its first row.
+
+Not built yet (KB-10): a repeat bracket around a part of the row, numbers as an alternative to
+amounts (keypad with large digits, the dots are shown as well).
 
 ### Level 3 – blocks
 
@@ -160,7 +175,7 @@ Optionally the tablet reads the meaning of a tile aloud when it is tapped (Web S
 API); this can be switched off. The texts for it are stored per language with the icon
 set.
 
-## Open design questions (to be settled with children before level 2)
+## Open design questions (to be settled with children)
 
 - Do five-year-olds understand the dots of the hourglass as a duration? Alternative: the
   length of the tile.
@@ -168,4 +183,4 @@ set.
 - Is one row enough in level 1, or is a second one wanted early?
 - Does the child choose the level itself (by a picture), or only the parents?
 
-A paper prototype or the simulator settles these questions before level 2 is built.
+Level 2 was built before these questions were settled (K65).

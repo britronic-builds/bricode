@@ -67,6 +67,8 @@ function createCard(
 ): Card | undefined {
   const { runtime, icons, say } = context;
   const { role } = device;
+  // A remote control is in the hand of the child. Its picture would only take room from the tiles.
+  if (capabilitiesOf(device).every((cap) => cap === "buttons")) return undefined;
   const { text: name } = numbered.picture;
   const offline = icons.get("offline");
   const notice = h("div", { class: "bc-notice", hidden: true }, image({ picture: offline }));

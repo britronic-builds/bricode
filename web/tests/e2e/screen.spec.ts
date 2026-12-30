@@ -67,6 +67,19 @@ for (const [width, height] of SIZES) {
       expect(await cutOff(page, ".bc-chain > *, .bc-stack > *", ".bc-chain")).toEqual([]);
       await expectLargeTargets(page.locator("button"));
     });
+
+    test("when-then: two rows, the shelf and the places without scrolling", async ({ page }) => {
+      await setLevel(page, 2);
+      await openEditor(page, "railway");
+      const wait = page.locator('.bc-shelf .bc-tile[data-step*="wait"]').first();
+      for (let i = 0; i < 4; i++) await wait.tap();
+      await page.locator(".bc-triggers .bc-tile").last().tap();
+      for (let i = 0; i < 4; i++) await wait.tap();
+      expect(await cutOff(page, ".bc-line > *", ".bc-rows")).toEqual([]);
+      expect(await cutOff(page, ".bc-shelf .bc-tile", ".bc-lower")).toEqual([]);
+      expect(await cutOff(page, ".bc-places > *:not([hidden])", ".bc-places")).toEqual([]);
+      await expect(() => expectLargeTargets(page.locator("button"))).toPass();
+    });
   });
 }
 

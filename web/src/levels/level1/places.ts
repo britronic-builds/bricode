@@ -1,9 +1,17 @@
-// Six places for chains. What is built in a place is stored on the device by itself, so that it
+// Six places for programs, the same ones on levels 1 and 2. What is built in a place is stored on the device by itself, so that it
 // can be started there without the tablet. There is nothing to press and nothing to overwrite.
 
-import { chainProgram, finishProgram, programChain, type Chain, type Manifest } from "../../core";
+import { finishProgram, programRows, rowsProgram, type Manifest, type Row } from "../../core";
 import { RequestError, type Request, type Runtime } from "../../runtime";
-import { loadChains, PLACES, saveChains, type Place, type StoredChain } from "./storage";
+import {
+  isEmpty,
+  loadPlaces,
+  PLACES,
+  savePlaces,
+  type Place,
+  type StoredProgram,
+  type StoredRow,
+} from "./storage";
 
 /** A child that is still building should not cause a message with every tap. */
 export const SAVE_MS = 800;
@@ -12,26 +20,26 @@ export const SAVE_MS = 800;
 export const programOf = (place: Place) => `p${place}`;
 
 /** What an empty place holds. */
-const EMPTY: StoredChain = { steps: [], count: 1 };
-/** For comparing two chains. */
-const contentOf = ({ steps, count }: StoredChain) => JSON.stringify([steps, count]);
+const EMPTY: StoredProgram = { rows: [] };
+/** For comparing two programs. */
+const contentOf = (program: StoredProgram) => JSON.stringify(isEmpty(program) ? [] : program.rows);
 
 /** Shared by all views: one that ends may still be saving. */
 const queues = new WeakMap<Runtime, Promise<unknown>>();
 
 /** How the level learns that the places changed. */
 export interface PlacesListener {
-  /** Another chain is in the chosen place now. */
-  load(chain: StoredChain): void;
+  /** Another program is in the chosen place now. */
+  load(program: StoredProgram): void;
   /** `locked`, `isFilled`, `isUnsaved` or the chosen place changed. */
   update(): void;
 }
 
-/** The chains of all places: on this tablet, and kept in step with the programs on the device. */
+/** The programs of all places: on this tablet, and kept in step with the programs on the device. */
 export class Places {
   /**
    * The chosen place must not be changed: the device has not said yet what is in it, or it is
-   * something that no chain can show.
+   * something that no row can show.
    */
   locked = false;
   private readonly data;
@@ -51,7 +59,7 @@ export class Places {
     private readonly manifest: Manifest,
     private readonly listener: PlacesListener,
   ) {
-    this.data = loadChains(manifest);
+    this.data = loadPlaces(manifest);
     this.ends = [
       runtime.on("programs", () => {
         this.fresh.clear();
@@ -67,8 +75,12 @@ export class Places {
   get place(): Place {
     return this.data.place;
   }
-  get chain(): StoredChain {
+  get program(): StoredProgram {
     return this.data.chains[this.place] ?? EMPTY;
+  }
+  /** Whether the chosen place is empty. */
+  get isClear(): boolean {
+    return isEmpty(this.program);
   }
   get started(): string | undefined {
     return this.data.started;
@@ -76,72 +88,69 @@ export class Places {
   set started(text: string | undefined) {
     if (text === undefined) delete this.data.started;
     else this.data.started = text;
-    saveChains(this.manifest);
+    savePlaces(this.manifest);
   }
 
-  /** How this tablet shows the chains; the chains themselves do not know it. */
+  /** How this tablet shows the chains; the programs themselves do not know it. */
   get stacked(): boolean {
     return this.data.stacked ?? false;
   }
   set stacked(on: boolean) {
     this.data.stacked = on;
-    saveChains(this.manifest);
+    savePlaces(this.manifest);
   }
 
   /** Whether something is in this place, here or on the device. */
   isFilled(place: Place): boolean {
-    const chain = this.data.chains[place];
-    return chain?.unsaved
-      ? chain.steps.length > 0
-      : this.isOnDevice(place) || !!chain?.steps.length;
+    const program = this.data.chains[place] ?? EMPTY;
+    return !isEmpty(program) || (!program.unsaved && this.isOnDevice(place));
   }
   /** The device did not take it. It is tried again with the next change or connection. */
   isUnsaved(place: Place): boolean {
     return this.failed.has(place);
   }
 
-  /** Switches to another place and shows its chain. */
+  /** Switches to another place and shows its program. */
   choose(place: Place): void {
     if (place === this.place) return;
     this.flush();
     this.data.place = place;
-    saveChains(this.manifest);
-    this.listener.load(this.chain);
+    savePlaces(this.manifest);
+    this.listener.load(this.program);
     // Before that, a place that is not in the list is not empty. `synchronize` loads it then.
     if (this.listed) void this.load();
   }
 
-  /** The child changed the chain in the chosen place. */
-  change(steps: unknown[], count: Chain["count"]): void {
-    if (contentOf(this.chain) === contentOf({ steps, count })) return;
-    this.data.chains[this.place] = { steps, count, unsaved: true };
-    saveChains(this.manifest);
+  /** The child changed the program in the chosen place. */
+  change(rows: StoredRow[]): void {
+    if (contentOf(this.program) === contentOf({ rows })) return;
+    this.data.chains[this.place] = { rows, unsaved: true };
+    savePlaces(this.manifest);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.flush(), SAVE_MS);
     this.listener.update();
   }
 
-  /** An empty place still knows the chain that `clear` took out of it. */
+  /** An empty place still knows the program that `clear` took out of it. */
   get canRestore(): boolean {
-    return this.chain.steps.length === 0 && this.data.cleared[this.place] !== undefined;
+    return this.isClear && this.data.cleared[this.place] !== undefined;
   }
 
   /** Takes everything out of the chosen place. */
   clear(): void {
-    const { steps, count } = this.chain;
-    if (steps.length === 0) return;
-    this.data.cleared[this.place] = { steps, count };
-    this.change([], 1);
-    this.listener.load(this.chain);
+    if (this.isClear) return;
+    this.data.cleared[this.place] = { rows: this.program.rows };
+    this.change([]);
+    this.listener.load(this.program);
   }
 
   /** Brings back what `clear` took out. */
   restore(): void {
-    const { [this.place]: chain, ...others } = this.data.cleared;
-    if (!chain || !this.canRestore) return;
+    const { [this.place]: program, ...others } = this.data.cleared;
+    if (!program || !this.canRestore) return;
     this.data.cleared = others;
-    this.change(chain.steps, chain.count);
-    this.listener.load(this.chain);
+    this.change(program.rows);
+    this.listener.load(this.program);
   }
 
   /**
@@ -184,9 +193,9 @@ export class Places {
     // A new file system, or another device: the tablet brings back what it knows.
     const isNew = !PLACES.some((place) => this.isOnDevice(place));
     for (const place of PLACES) {
-      const chain = this.data.chains[place];
-      if (isNew && chain && chain.steps.length > 0) chain.unsaved = true;
-      if (chain?.unsaved) void this.save(place);
+      const program = this.data.chains[place];
+      if (isNew && program && !isEmpty(program)) program.unsaved = true;
+      if (program?.unsaved) void this.save(place);
     }
     await this.load();
   }
@@ -213,29 +222,29 @@ export class Places {
   private async load(): Promise<void> {
     const load = ++this.loads;
     const { place } = this;
-    const show = (chain: StoredChain) => {
-      const changed = contentOf(chain) !== contentOf(this.chain);
-      this.data.chains[place] = chain;
-      saveChains(this.manifest);
-      if (changed) this.listener.load(chain);
+    const show = (program: StoredProgram) => {
+      const changed = contentOf(program) !== contentOf(this.program);
+      this.data.chains[place] = program;
+      savePlaces(this.manifest);
+      if (changed) this.listener.load(program);
     };
-    if (this.chain.unsaved || !this.stores) {
+    if (this.program.unsaved || !this.stores) {
       // Newer than what the device has.
     } else if (!this.isOnDevice(place)) {
       // Emptied on another tablet.
       show(EMPTY);
     } else {
       this.setLocked(true);
-      let chain: Chain | undefined;
+      let rows: StoredRow[] | undefined;
       try {
         const answer = await this.runtime.request({ t: "program.get", program: programOf(place) });
-        if (answer.t === "program") chain = programChain(answer.data);
+        if (answer.t === "program") rows = programRows(answer.data);
       } catch (error) {
         // Deleted at this moment.
-        if (error instanceof RequestError && error.code === "not-found") chain = EMPTY as Chain;
+        if (error instanceof RequestError && error.code === "not-found") rows = [];
       }
-      if (this.destroyed || load !== this.loads || !chain) return;
-      show({ steps: [...chain.steps], count: chain.count });
+      if (this.destroyed || load !== this.loads || !rows) return;
+      show({ rows });
     }
     this.setLocked(false);
   }
@@ -244,10 +253,10 @@ export class Places {
   private flush(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.chain.unsaved) void this.save(this.place);
+    if (this.program.unsaved) void this.save(this.place);
   }
 
-  /** Stores the chain of a place on the device, or deletes its program if the chain is empty. */
+  /** Stores what is in a place on the device, or deletes the program if the place is empty. */
   private async save(place: Place): Promise<void> {
     if (!this.stores) return;
     const { chains } = this.data;
@@ -255,13 +264,13 @@ export class Places {
     let stored = false;
     try {
       await this.request(() => {
-        const chain = chains[place];
-        if (!chain?.unsaved) return undefined;
-        sent = contentOf(chain);
+        const content = chains[place];
+        if (!content?.unsaved) return undefined;
+        sent = contentOf(content);
         const program = programOf(place);
-        if (chain.steps.length === 0) return { t: "program.delete", program };
-        // Throws if a device is missing: later the chain may fit again.
-        const data = finishProgram(chainProgram(chain as Chain), this.manifest);
+        if (isEmpty(content)) return { t: "program.delete", program };
+        // Throws if a device is missing: later the program may fit again.
+        const data = finishProgram(rowsProgram(content.rows as Row[]), this.manifest);
         stored = true;
         return { t: "program.put", program, data };
       });
@@ -278,7 +287,7 @@ export class Places {
     const now = chains[place];
     if (now?.unsaved && contentOf(now) === sent) {
       delete now.unsaved;
-      saveChains(this.manifest);
+      savePlaces(this.manifest);
     }
     if (!this.destroyed) this.listener.update();
   }

@@ -8,9 +8,10 @@
 | KB-04 | done | Web skeleton (TypeScript, Vite), `core` with generated types and rules, `WebSocketRuntime`, `FakeRuntime`, `RecordedRuntime`, base icon set, example icon set for a train, level 0, parent area, development page | Tested with Chromium only |
 | KB-05 | open | | |
 | KB-06 | done | Picture chain: shelf from the manifest, tapping and dragging, repeating, trying out, start, lit tile, six places stored on the device (K53), recording of what was driven by hand (K59), clearing a whole chain and bringing it back (K61), sounds in the driving bar (K62), arrangement that fits the screen (K63), view with stacks for what happens at the same time (K64) | Tested with Chromium only |
-| KB-07 | open | | |
+| KB-07 | done | Level 2: rows with triggers from the manifest, waiting for a trigger, positions, stop as a tile, places shared with level 1 (K65 to K67) | Repeat bracket and keypad for numbers (KB-10); tested with Chromium only |
 | KB-08 | open | | |
 | KB-09 | open | | |
+| KB-10 | open | | |
 
 Nothing in this repository was tested with children. Tests on real devices happen in the
 embedding projects and are reported there.
@@ -38,7 +39,7 @@ object. Need inside the memory area and, for a short time, on the heap, measured
 
 ## Building the web package
 
-`cd web && npm ci && npm run build` writes to `web/dist/`, about 59 kB gzip in total
+`cd web && npm ci && npm run build` writes to `web/dist/`, about 65 kB gzip in total
 (`npm run size` lists the files). The whole folder belongs onto the device:
 
 - `index.html` connects to `ws://<host>/ws` without asking and shows the chosen level.
@@ -81,11 +82,14 @@ Sessions note here what they notice outside their work package.
 - For actions with `until` the simulator needs a button that reports the event, otherwise
   the chain stops there.
 
-### For KB-07 (level 2)
+### For KB-10 (level 2, second part)
 
-- A program in `p1` to `p6` that is not a chain (level 2) is left untouched; the place is
-  then locked. KB-07 needs identifiers of its own or the same places.
-- With `maxLevel` 2 the parent area shows level 2 as locked until KB-07 brings it.
+- A program with a repeat around a part of a row, or with elements of level 3, is left
+  untouched in its place; the place is then locked on levels 1 and 2.
+- A row that does everything at once (button, then horn) is not part of any run state, so
+  its tiles do not light up. Only the flash of the trigger shows that it was started, if the
+  device reports the button.
+- A remote control with six buttons needs up to five taps to get to the last one.
 
 ### Editor and contracts
 

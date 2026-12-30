@@ -1,15 +1,14 @@
 import {
   CHAIN_COUNTS,
-  chainIndex,
   chainProgram,
   finishProgram,
   LIMITS,
-  runAtOnce,
+  rowsProgram,
   simultaneous,
-  stepsBetween,
   type Chain,
   type ChainCount,
   type ImmediateAction,
+  type Row,
   type Run,
   type Step,
 } from "../../core";
@@ -19,9 +18,12 @@ import { image } from "../../ui/icons";
 import type { LevelContext, LevelView } from "../level";
 import { Dragger } from "./drag";
 import { createDrive } from "./drive";
+import { createPlaceBar } from "./place-bar";
 import { Places, programOf } from "./places";
 import { isRecorded, Recorder } from "./recorder";
-import { PLACES, type StoredChain } from "./storage";
+import { RowLight } from "./row-light";
+import { isStart, PLACES, START, type StoredProgram, type StoredRow } from "./storage";
+import { createShelf, fillStep, fitShelf, isExact, TIGHT } from "./tile-view";
 import { findVariant, groupsOf, textOf, type Kind, type Variant } from "./tiles";
 import { Tryout } from "./tryout";
 
@@ -29,25 +31,16 @@ import { Tryout } from "./tryout";
 const MAX_TILES = 30;
 /** A recording has a pause after every step. Nobody has to build it, so it may be longer. */
 const MAX_RECORDED = 48;
-/** Sizes of the tiles: in the chain, and on the shelf. */
-const LARGEST = { chain: 96, shelf: 84 };
-/** From this size down there is less space between the tiles, and smaller values on them. */
-const TIGHT = 80;
+/** Largest size of the tiles in the chain. */
+const LARGEST = 96;
 /** Around and between the tiles of the chain, as in style.css. */
 const CHAIN_SPACE = { padding: 16, gap: { width: 14, height: 18 } };
 /** The part of the height that the shelf may take; the rest is for the chain. */
 const SHELF_SHARE = 0.37;
 /** How often the row shows what was recorded. */
 const RECORDING_MS = 250;
-/** Two taps within this time are meant as one. */
-const DOUBLE_TAP_MS = 600;
 /** How far beside the row a tile still snaps in. */
 const SNAP = 40;
-
-/** A step with a number instead of a symbol, as only a recording produces it. */
-const isExact = (step: Step) =>
-  (step.op === "wait" && typeof step.time === "number") ||
-  (step.op === "motor.run" && typeof step.speed === "number");
 
 /** One tile of the chain. */
 interface Item {
@@ -64,10 +57,12 @@ interface Item {
 export function createLevel1(context: LevelContext): LevelView {
   const { runtime, manifest, icons, say } = context;
   const groups = groupsOf(manifest, icons);
+  /** Tiles that only level 2 can build. Here they are shown, but cannot be changed. */
+  const higherGroups = groupsOf(manifest, icons, 2);
   const tryout = new Tryout(runtime);
   const drive = createDrive(context, (role) => tryout.release(role), sending);
   const dragger = new Dragger();
-  const places = new Places(runtime, manifest, { load: showChain, update: showPlaces });
+  const places = new Places(runtime, manifest, { load: showProgram, update: showPlaces });
 
   const items: Item[] = [];
   let count: ChainCount = 1;
@@ -75,8 +70,12 @@ export function createLevel1(context: LevelContext): LevelView {
   let lostAtEnd: unknown[] = [];
   /** The program that was started last, as text: only for this one the light is right. */
   let { started } = places;
-  /** Where the running chain was reported last; -1 before its first step. */
-  let position: number | undefined;
+  const light = new RowLight(manifest);
+  /**
+   * The program in this place was built on level 2. It can be started, but not changed. `shown`:
+   * the row that is on the screen.
+   */
+  let fixed: { rows: StoredRow[]; shown: number } | undefined;
 
   let recorder: Recorder | undefined;
   let recordingTimer: ReturnType<typeof setInterval> | undefined;
@@ -96,18 +95,6 @@ export function createLevel1(context: LevelContext): LevelView {
     changed();
     replay(arrow, "bc-tapped");
     say(icons.get(`count-${count}`).text);
-  });
-  // Clears the whole chain, and is the way back as long as nothing new is in its place.
-  const clear = h("button", { type: "button", class: "bc-tile bc-clear" });
-  let clearedAt = -Infinity;
-  clear.addEventListener("click", ({ timeStamp }) => {
-    // A second tap by accident would undo the first.
-    if (timeStamp - clearedAt < DOUBLE_TAP_MS) return;
-    clearedAt = timeStamp;
-    say(icons.get(places.canRestore ? "undo" : "clear").text);
-    tryout.finish();
-    if (places.canRestore) places.restore();
-    else places.clear();
   });
   const gap = h("div", { class: "bc-gap" });
   const camera = h(
@@ -171,16 +158,6 @@ export function createLevel1(context: LevelContext): LevelView {
     arrow.dataset.count = String(count);
   }
 
-  /** The button clears the chain, or brings back what it cleared last. */
-  function showClear(): void {
-    const { canRestore } = places;
-    clear.hidden = recorder !== undefined || (places.chain.steps.length === 0 && !canRestore);
-    const picture = icons.get(canRestore ? "undo" : "clear");
-    if (clear.getAttribute("aria-label") === picture.text) return;
-    clear.setAttribute("aria-label", picture.text);
-    clear.replaceChildren(image({ picture }));
-  }
-
   /** The variant of its kind that a tile shows at the moment. */
   const variantOf = ({ kind, index }: Pick<Item, "kind" | "index">) =>
     kind.variants[index] as Variant;
@@ -208,7 +185,7 @@ export function createLevel1(context: LevelContext): LevelView {
     shelf.classList.toggle("bc-full", !fits({ steps: last ? [...steps, last] : steps, count }));
     if (save) {
       const kept = items.flatMap((item) => [...item.lost, variantOf(item).step]);
-      places.change([...kept, ...lostAtEnd], count);
+      places.change([{ when: START, steps: [...kept, ...lostAtEnd], count }]);
     }
     showRun(runtime.run, false);
   }
@@ -224,39 +201,14 @@ export function createLevel1(context: LevelContext): LevelView {
     };
     if (places.stacked) {
       // Stacks differ in size: trying is simpler than calculating.
-      for (const size of tileSizes(LARGEST.chain)) {
+      for (const size of tileSizes(LARGEST)) {
         use(size);
         if (row.scrollHeight <= row.clientHeight) return;
       }
       return;
     }
     // The flag, the arrow, and one more: the gap where a tile is dropped must not move the rest.
-    use(tileFor(items.length + 3, box, gap, LARGEST.chain));
-  }
-
-  /** The shelf takes what its tiles need, but leaves most of the height to the chain. */
-  function fitShelf(): void {
-    const most = element.clientHeight * SHELF_SHARE;
-    for (const size of tileSizes(LARGEST.shelf)) {
-      shelf.style.setProperty("--tile", `${size}px`);
-      shelf.classList.toggle("bc-tight", size <= TIGHT);
-      if (shelf.offsetHeight <= most) return;
-    }
-  }
-
-  /** The content of a tile: big picture, small values, and the device if there are several. */
-  function fill(element: HTMLElement, kind: Kind, variant: Variant): void {
-    const text = textOf(variant);
-    element.replaceChildren(image(variant.picture));
-    if (variant.values.length > 0) {
-      element.append(h("span", { class: "bc-values" }, ...variant.values.map(image)));
-    }
-    if (kind.owner) element.append(h("span", { class: "bc-who" }, image(kind.owner)));
-    const name = kind.device ? icons.device(kind.device).text : undefined;
-    element.setAttribute("aria-label", name ? `${name}: ${text}` : text);
-    element.dataset.step = JSON.stringify(variant.step);
-    element.classList.toggle("bc-exact", variant === kind.variants[0] && isExact(variant.step));
-    if (kind.device) element.dataset.dev = kind.device.role;
+    use(tileFor(items.length + 3, box, gap, LARGEST));
   }
 
   /** Lets the device do what the tile says; the tile shakes if that fails. */
@@ -269,7 +221,7 @@ export function createLevel1(context: LevelContext): LevelView {
     const element = h("button", { type: "button", class: "bc-tile" });
     const stack = h("div", { class: "bc-stack" });
     const item: Item = { kind, index, element, lost: [], stack };
-    fill(element, kind, variantOf(item));
+    fillStep(element, kind, variantOf(item), icons);
     const remove = () => {
       takeOut(item);
       changed();
@@ -287,7 +239,7 @@ export function createLevel1(context: LevelContext): LevelView {
         const steps = items.map((it) => variantOf(it === item ? next : it).step);
         if (fits({ steps, count })) item.index = next.index;
         const variant = variantOf(item);
-        fill(element, kind, variant);
+        fillStep(element, kind, variant, icons);
         changed();
         replay(element, "bc-tapped");
         say(textOf(variant));
@@ -418,25 +370,13 @@ export function createLevel1(context: LevelContext): LevelView {
 
   // The shelf
 
-  const several = groups.length > 2;
-  const shelf = h(
-    "div",
-    { class: "bc-shelf" },
-    ...groups.map(({ device, kinds }) => {
-      const tiles = kinds.map(createShelfTile);
-      const group = h("div", { class: "bc-group" }, ...tiles);
-      if (device && several) {
-        group.prepend(h("div", { class: "bc-owner" }, image(device.picture)));
-      }
-      return group;
-    }),
-  );
+  const shelf = createShelf(groups, createShelfTile);
 
   /** A tile of the shelf: a tap adds it at the end of the chain, dragging puts it anywhere. */
   function createShelfTile(kind: Kind): HTMLElement {
     const variant = kind.variants[0] as Variant;
     const element = h("button", { type: "button", class: "bc-tile" });
-    fill(element, kind, variant);
+    fillStep(element, kind, variant, icons);
     const isFull = () => !fits({ steps: [...chain().steps, variant.step], count });
     const add = (index: number) => {
       const item = createItem(kind, 0);
@@ -496,7 +436,7 @@ export function createLevel1(context: LevelContext): LevelView {
   /** Starts a recording, in an empty place if this one holds a chain somebody built. */
   function startRecording(): void {
     const { steps } = chain();
-    const isFree = steps.length === 0 || isRecorded(steps);
+    const isFree = !fixed && (steps.length === 0 || isRecorded(steps));
     // A chain that somebody built is never replaced: then it goes to an empty place.
     if (!isFree || lostAtEnd.length > 0) {
       const empty = PLACES.find((place) => !places.isFilled(place));
@@ -531,7 +471,7 @@ export function createLevel1(context: LevelContext): LevelView {
     shelf.classList.toggle("bc-recording", recorder !== undefined);
     for (const { element } of items) element.inert = recorder !== undefined;
     arrow.inert = recorder !== undefined;
-    showClear();
+    placeBar.show({ canClear: !recorder });
   }
 
   /** Shows what has been recorded so far; ends the recording once it no longer fits. */
@@ -557,7 +497,7 @@ export function createLevel1(context: LevelContext): LevelView {
     clearInterval(recordingTimer);
     if (done.empty) {
       // Nothing worked, or nothing was done: what was here before stays.
-      showChain(places.chain);
+      showProgram(places.program);
     } else {
       drive?.halt();
       const steps = done.finish();
@@ -572,21 +512,23 @@ export function createLevel1(context: LevelContext): LevelView {
 
   // Running
 
+  const shownProgram = () => (fixed ? rowsProgram(fixed.rows as Row[]) : chainProgram(chain()));
+
   /** The flag: sends the chain to the device and runs it. */
   function start(): void {
     finishRecording();
     say(icons.get("start").text);
-    if (items.length === 0) {
+    if (items.length === 0 && !fixed) {
       replay(flag, "bc-shake");
       return;
     }
     replay(flag, "bc-tapped");
     tryout.finish();
     drive?.halt();
-    const program = chainProgram(chain());
+    const program = shownProgram();
     started = places.started = JSON.stringify(program);
-    position = -1;
-    changed();
+    light.begin();
+    if (!fixed) changed();
     // Rejected only if the device is not reachable or has become another one meanwhile.
     try {
       const data = finishProgram(program, manifest);
@@ -597,47 +539,26 @@ export function createLevel1(context: LevelContext): LevelView {
   }
 
   /** `report`: the device said something new; otherwise the chain on the screen changed. */
-  function showRun({ state, program, rules, failed }: Run, report: boolean): void {
-    const now = chain();
-    const running = state === "running";
-    flag.setAttribute("aria-pressed", String(running));
+  function showRun(run: Run, isNews: boolean): void {
+    const { state, program, rules, failed } = run;
+    flag.setAttribute("aria-pressed", String(state === "running"));
+    placeBar.showRun(run);
     // Started here, or from the storage of the device.
     const isOurs =
       program === undefined
-        ? started === JSON.stringify(chainProgram(now))
+        ? started === JSON.stringify(shownProgram())
         : program === programOf(places.place) &&
-          !places.chain.unsaved &&
+          !places.program.unsaved &&
           lostAtEnd.length === 0 &&
           items.every(({ lost }) => lost.length === 0);
-    PLACES.forEach((place, i) =>
-      placeTiles[i]?.classList.toggle("bc-running", running && program === programOf(place)),
-    );
+    const shown = fixed?.shown ?? 0;
     const elements = [...items.map(({ element }) => element), arrow];
-    const index =
-      running && isOurs ? chainIndex(now, rules.find(({ rule }) => rule === 0)?.path) : undefined;
-    elements.forEach((element, i) => element.classList.toggle("bc-active", i === index));
-
-    const failures = isOurs ? failed.map(({ path }) => chainIndex(now, path)) : [];
-    items.forEach(({ element }, i) => element.classList.toggle("bc-failed", failures.includes(i)));
-
-    if (!report) return;
-    if (isOurs && position !== undefined) {
-      const moved = index !== undefined && index !== position;
-      const passed = moved ? stepsBetween(items.length, position, index) : [];
-      // The end: the steps after the last wait are still to be shown. If there is time between
-      // them, the chain was stopped.
-      const rest = running ? [] : stepsBetween(items.length, position, items.length);
-      const restSteps = rest.flatMap((i) => now.steps[i] ?? []);
-      if (position < items.length && runAtOnce(restSteps, manifest)) {
-        passed.push(...rest);
-      }
-      for (const i of passed) {
-        const element = elements[i];
-        if (element) replay(element, "bc-flash");
-      }
-    }
-    if (index !== undefined) position = index;
-    else if (!running) position = undefined;
+    const report = {
+      running: state === "running" && isOurs,
+      path: rules.find(({ rule }) => rule === shown)?.path,
+      failed: isOurs ? failed.flatMap(({ rule, path }) => (rule === shown ? [path] : [])) : [],
+    };
+    light.show(chain(), elements, report, isNews);
   }
 
   /** Greys out the tiles of devices that are not reachable. */
@@ -649,41 +570,33 @@ export function createLevel1(context: LevelContext): LevelView {
 
   // The places
 
-  const placeTiles = PLACES.map((place) => {
-    const picture = icons.get(`count-${place}`);
-    const tile = h(
-      "button",
-      { type: "button", class: "bc-tile bc-place", "aria-label": picture.text },
-      image({ picture }),
-    );
-    tile.addEventListener("click", () => {
-      say(picture.text);
-      replay(tile, "bc-tapped");
-      finishRecording();
-      tryout.finish();
-      places.choose(place);
-    });
-    return tile;
+  const placeBar = createPlaceBar({ places, icons, say }, () => {
+    finishRecording();
+    tryout.finish();
   });
 
-  /** Shows which place is chosen and which ones are filled or not saved yet. */
+  /** Brings everything in line with the places. */
   function showPlaces(): void {
-    PLACES.forEach((place, i) => {
-      const tile = placeTiles[i];
-      tile?.setAttribute("aria-pressed", String(place === places.place));
-      tile?.classList.toggle("bc-filled", places.isFilled(place));
-      tile?.classList.toggle("bc-unsaved", places.isUnsaved(place));
-    });
-    row.inert = shelf.inert = places.locked;
-    showClear();
+    placeBar.show({ canClear: !recorder });
+    row.inert = places.locked;
+    shelf.inert = places.locked || fixed !== undefined;
     showRun(runtime.run, false);
   }
 
-  /** Shows a stored chain in place of the present one. */
-  function showChain(chain: StoredChain): void {
-    count = chain.count;
+  /** Shows a stored program in place of the present one. */
+  function showProgram({ rows }: StoredProgram): void {
+    const isHigher = (step: unknown) =>
+      !findVariant(groups, step) && findVariant(higherGroups, step) !== undefined;
+    const isChain = rows.every(isStart) && rows.length <= 1;
+    const start = Math.max(0, rows.findIndex(isStart));
+    const { steps = [], count: times = 1 } = rows[start] ?? {};
+    fixed = isChain && !steps.some(isHigher) ? undefined : { rows, shown: start };
+    count = times;
     showCount();
-    showSteps(chain.steps);
+    showSteps(steps);
+    row.classList.toggle("bc-fixed", fixed !== undefined);
+    for (const { element } of items) element.inert = fixed !== undefined;
+    arrow.inert = fixed !== undefined;
     changed({ save: false });
     updateOnline();
     showPlaces();
@@ -695,7 +608,7 @@ export function createLevel1(context: LevelContext): LevelView {
     items.length = 0;
     lostAtEnd = [];
     for (const step of all) {
-      const found = findVariant(groups, step);
+      const found = findVariant(fixed ? higherGroups : groups, step);
       if (!found || !fits({ steps: [...steps(), variantOf(found).step], count })) {
         lostAtEnd.push(step);
         continue;
@@ -711,16 +624,23 @@ export function createLevel1(context: LevelContext): LevelView {
   const element = h(
     "div",
     { class: "bc-level1" },
-    h("div", { class: "bc-places" }, ...placeTiles, view, ...(canRecord ? [camera] : []), clear),
+    h(
+      "div",
+      { class: "bc-places" },
+      ...placeBar.places,
+      view,
+      ...(canRecord ? [camera] : []),
+      placeBar.clear,
+    ),
     row,
     h("div", { class: "bc-lower" }, shelf, bin),
   );
   showView();
-  showChain(places.chain);
+  showProgram(places.program);
   void places.synchronize();
 
   const ends = [
-    onResize(element, fitShelf),
+    onResize(element, () => fitShelf(shelf, element.clientHeight * SHELF_SHARE)),
     onResize(row, fitChain),
     runtime.on("run", (run) => showRun(run, true)),
     runtime.on("stop", () => finishRecording(true)),

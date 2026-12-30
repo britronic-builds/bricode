@@ -1,7 +1,7 @@
 # Editor
 
 TypeScript and Vite, no framework. So far: level 0 (trying things out),
-level 1 (picture chain) and the parent area.
+level 1 (picture chain), level 2 (when-then) and the parent area.
 
 | Command                         | What it does                                                     |
 | ------------------------------- | ---------------------------------------------------------------- |
@@ -63,3 +63,5 @@ Your own page needs the same `link` and `meta` elements in its head.
 ![Railway](../docs/images/level0/train.png)
 
 ![Picture chain](../docs/images/level1/running.png)
+
+![When-then](../docs/images/level2/rows.png)

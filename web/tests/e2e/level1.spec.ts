@@ -1,7 +1,16 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import type { Manifest, Run } from "../../src/core";
 import type { FakeRuntime } from "../../src/runtime";
-import { emulate, expectLargeTargets, openEditor, sentMessages, visibleTexts } from "./editor-page";
+import {
+  center,
+  drag,
+  emulate,
+  expectLargeTargets,
+  openEditor,
+  sentMessages,
+  shelfTile,
+  visibleTexts,
+} from "./editor-page";
 
 async function openChain(page: Page, manifest: string): Promise<void> {
   await page.addInitScript(() => {
@@ -13,40 +22,10 @@ async function openChain(page: Page, manifest: string): Promise<void> {
 const flag = (page: Page) => page.locator(".bc-start");
 const arrow = (page: Page) => page.locator(".bc-repeat");
 const chainTiles = (page: Page) => page.locator(".bc-chain [data-step]");
-const shelfTile = (page: Page, icon: string) =>
-  page.locator(".bc-shelf .bc-tile").filter({
-    has: page.locator(`.bc-picture:not(.bc-values *, .bc-who *) > [data-icon$="/${icon}"]`),
-  });
-
 const steps = (page: Page) =>
   chainTiles(page).evaluateAll((tiles) =>
     tiles.map((tile) => JSON.parse((tile as HTMLElement).dataset.step ?? "null")),
   );
-
-async function center(target: Locator) {
-  const box = await target.boundingBox();
-  if (!box) throw new Error("not visible");
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-type Point = { x: number; y: number };
-
-/** Drags with one finger. `during` runs before the finger is lifted. */
-async function drag(page: Page, from: Point, to: Point, during?: () => Promise<void>) {
-  const session = await page.context().newCDPSession(page);
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", point?: Point) =>
-    session.send("Input.dispatchTouchEvent", {
-      type,
-      touchPoints: point ? [{ ...point, id: 1 }] : [],
-    });
-  await send("touchStart", from);
-  for (let i = 1; i <= 8; i++) {
-    const at = (a: number, b: number) => a + ((b - a) * i) / 8;
-    await send("touchMove", { x: at(from.x, to.x), y: at(from.y, to.y) });
-  }
-  await during?.();
-  await send("touchEnd");
-}
 
 const WAIT = { op: "wait", time: "short" };
 const FORWARD = { op: "motor.run", dev: "train1", speed: "slow" };

@@ -58,6 +58,41 @@
       "de": "Schranke auf",
       "en": "gate open"
     },
+    "remote": {
+      "file": "remote.svg",
+      "de": "Fernbedienung",
+      "en": "remote control"
+    },
+    "remote-a-minus": {
+      "file": "remote-a-minus.svg",
+      "de": "Minus links",
+      "en": "minus on the left"
+    },
+    "remote-a-plus": {
+      "file": "remote-a-plus.svg",
+      "de": "Plus links",
+      "en": "plus on the left"
+    },
+    "remote-a-stop": {
+      "file": "remote-a-stop.svg",
+      "de": "rote Taste links",
+      "en": "red button on the left"
+    },
+    "remote-b-minus": {
+      "file": "remote-b-minus.svg",
+      "de": "Minus rechts",
+      "en": "minus on the right"
+    },
+    "remote-b-plus": {
+      "file": "remote-b-plus.svg",
+      "de": "Plus rechts",
+      "en": "plus on the right"
+    },
+    "remote-b-stop": {
+      "file": "remote-b-stop.svg",
+      "de": "rote Taste rechts",
+      "en": "red button on the right"
+    },
     "scene-alight": {
       "file": "scene-alight.svg",
       "de": "Aussteigen",

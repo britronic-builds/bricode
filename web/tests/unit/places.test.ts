@@ -1,13 +1,23 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { chainProgram, programChain, type Chain, type Manifest, type Step } from "../../src/core";
+import {
+  chainProgram,
+  programRows,
+  rowsProgram,
+  type Chain,
+  type Manifest,
+  type Row,
+  type Step,
+} from "../../src/core";
 import { Places, SAVE_MS } from "../../src/levels/level1/places";
-import type { StoredChain } from "../../src/levels/level1/storage";
+import type { StoredProgram } from "../../src/levels/level1/storage";
 import { FakeRuntime } from "../../src/runtime";
 import { manifestOf } from "./spec-files";
 
 const WAIT: Step = { op: "wait", time: "short" };
 const HALT: Step = { op: "motor.stop", dev: "train1" };
 const chain = (...steps: Step[]): Chain => ({ steps, count: 1 });
+/** A chain as it is in a place. */
+const rows = (...steps: Step[]): Row[] => [{ when: { type: "start" }, ...chain(...steps) }];
 
 let projects = 0;
 /** Every test has its own project, and with it its own memory of the tablet. */
@@ -24,7 +34,7 @@ async function open(manifest: Manifest, stored: Record<string, Chain> = {}) {
   for (const [id, it] of Object.entries(stored)) runtime.storage.set(id, chainProgram(it));
   runtime.connect();
   await settle();
-  const load = vi.fn<(chain: StoredChain) => void>();
+  const load = vi.fn<(program: StoredProgram) => void>();
   const places = new Places(runtime, manifest, { load, update: () => undefined });
   return { runtime, places, load };
 }
@@ -37,13 +47,17 @@ describe("places", () => {
 
   test("a chain becomes a program and the other way round", () => {
     for (const it of [chain(WAIT, HALT), { steps: [WAIT], count: 3 } as Chain, chain()]) {
-      expect(programChain(chainProgram(it))).toEqual(it);
+      expect(programRows(chainProgram(it))).toEqual([{ when: { type: "start" }, ...it }]);
     }
     const nested = chainProgram(chain(WAIT, { op: "repeat", count: 2, do: [HALT] }));
-    expect(programChain(nested)).toBeUndefined();
-    const [rule] = chainProgram(chain(WAIT)).rules;
-    if (!rule) throw new Error("no rule");
-    expect(programChain({ v: 1, rules: [rule, rule] })).toBeUndefined();
+    expect(programRows(nested)).toBeUndefined();
+    const two: Row[] = [
+      ...rows(WAIT),
+      { when: { type: "color", dev: "sensor1", color: "red" }, steps: [HALT], count: "forever" },
+    ];
+    expect(programRows(rowsProgram(two))).toEqual(two);
+    const timer = { when: { type: "timer", every: 2 }, do: [HALT] } as const;
+    expect(programRows({ v: 1, rules: [{ ...timer, do: [HALT] }] })).toBeUndefined();
   });
 
   test("cannot be changed before the device has said what is there", async () => {
@@ -52,7 +66,7 @@ describe("places", () => {
     expect(places.locked).toBe(true);
     await settle();
     expect(places.locked).toBe(false);
-    expect(load).toHaveBeenLastCalledWith({ steps: [WAIT], count: 1 });
+    expect(load).toHaveBeenLastCalledWith({ rows: rows(WAIT) });
   });
 
   test("another place chosen before the device has answered keeps its chain", async () => {
@@ -61,7 +75,7 @@ describe("places", () => {
     void first.places.synchronize();
     await settle();
     first.places.choose(2);
-    first.places.change([WAIT], 1);
+    first.places.change(rows(WAIT));
     await settle();
     first.places.choose(1);
     first.places.destroy();
@@ -74,10 +88,10 @@ describe("places", () => {
       void places.synchronize();
       places.choose(2);
       expect(places.locked).toBe(true);
-      expect(places.chain.steps).toEqual([WAIT]);
+      expect(places.program.rows).toEqual(rows(WAIT));
       await settle();
       expect(places.locked).toBe(false);
-      expect(places.chain).toEqual({ steps: [WAIT], count: 1 });
+      expect(places.program).toEqual({ rows: rows(WAIT) });
       expect([...runtime.storage.keys()]).toEqual(["p2"]);
       places.choose(1);
       places.destroy();
@@ -110,14 +124,14 @@ describe("places", () => {
       most = Math.max(most, ++waiting);
       return request(message).finally(() => waiting--);
     });
-    places.change([WAIT], 1);
-    places.change([WAIT, WAIT], 1);
+    places.change(rows(WAIT));
+    places.change(rows(WAIT, WAIT));
     await settle();
     expect(kinds(runtime)).toEqual(["program.list", "program.put"]);
 
-    places.change([WAIT], 1);
+    places.change(rows(WAIT));
     places.choose(2);
-    places.change([HALT], 1);
+    places.change(rows(HALT));
     places.choose(3);
     void places.request({ t: "program.run", data: chainProgram(chain(WAIT)) });
     await settle();
@@ -127,7 +141,7 @@ describe("places", () => {
     // Back at once: the device may not have sent its new list yet.
     places.choose(1);
     await settle();
-    expect(places.chain).toEqual({ steps: [WAIT], count: 1 });
+    expect(places.program).toEqual({ rows: rows(WAIT) });
   });
 
   test("a device that lost everything gets it back, an emptied place stays empty", async () => {
@@ -135,9 +149,9 @@ describe("places", () => {
     const first = await open(manifest);
     void first.places.synchronize();
     await settle();
-    first.places.change([WAIT], 1);
+    first.places.change(rows(WAIT));
     first.places.choose(2);
-    first.places.change([HALT], 1);
+    first.places.change(rows(HALT));
     await settle();
     first.places.destroy();
 
@@ -150,7 +164,7 @@ describe("places", () => {
     const third = await open(manifest, { p1: chain(WAIT) });
     void third.places.synchronize();
     await settle();
-    expect(third.places.chain).toEqual({ steps: [], count: 1 });
+    expect(third.places.isClear).toBe(true);
     expect([...third.runtime.storage.keys()]).toEqual(["p1"]);
   });
 
@@ -163,14 +177,14 @@ describe("places", () => {
     await settle();
     expect(runtime.storage.size).toBe(0);
     expect(places.canRestore).toBe(true);
-    places.change([WAIT], 1);
+    places.change(rows(WAIT));
     expect(places.canRestore).toBe(false);
     places.restore();
-    expect(places.chain.steps).toEqual([WAIT]);
-    places.change([], 1);
+    expect(places.program.rows).toEqual(rows(WAIT));
+    places.change(rows());
     places.restore();
     await settle();
-    expect(places.chain.steps).toEqual([HALT]);
+    expect(places.program.rows).toEqual(rows(HALT));
     expect(runtime.storage.get("p1")?.rules[0]?.do).toEqual([HALT]);
   });
 
@@ -179,7 +193,7 @@ describe("places", () => {
     void places.synchronize();
     await settle();
     runtime.close();
-    places.change([WAIT], 1);
+    places.change(rows(WAIT));
     await settle();
     expect(places.isUnsaved(1)).toBe(false);
     runtime.connect();
@@ -187,15 +201,27 @@ describe("places", () => {
     expect(runtime.storage.get("p1")?.rules[0]?.do).toEqual([WAIT]);
   });
 
+  test("chains that a tablet kept from version 0.1.0 come back to an empty device", async () => {
+    const manifest = newManifest();
+    const old = { place: 2, chains: { 2: { steps: [WAIT], count: 3 } } };
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(old), setItem: () => undefined });
+    const { runtime, places } = await open(manifest);
+    vi.unstubAllGlobals();
+    void places.synchronize();
+    await settle();
+    expect(places.place).toBe(2);
+    expect(runtime.storage.get("p2")).toMatchObject(chainProgram({ steps: [WAIT], count: 3 }));
+  });
+
   test("says when the device does not take it, and tries again", async () => {
     const { runtime, places } = await open(newManifest());
     void places.synchronize();
     await settle();
-    places.change([{ op: "motor.stop", dev: "gone" }], 1);
+    places.change(rows({ op: "motor.stop", dev: "gone" }));
     await settle();
     expect(places.isUnsaved(1)).toBe(true);
     expect(places.isFilled(1)).toBe(true);
-    places.change([WAIT], 1);
+    places.change(rows(WAIT));
     await settle();
     expect(places.isUnsaved(1)).toBe(false);
     expect([...runtime.storage.keys()]).toEqual(["p1"]);

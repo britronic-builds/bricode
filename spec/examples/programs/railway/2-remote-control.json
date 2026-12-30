@@ -1,0 +1,68 @@
+{
+  "v": 1,
+  "level": 2,
+  "rules": [
+    {
+      "when": {
+        "type": "start"
+      },
+      "do": [
+        {
+          "op": "motor.run",
+          "dev": "train1",
+          "speed": "slow"
+        }
+      ]
+    },
+    {
+      "when": {
+        "type": "button",
+        "dev": "remote1",
+        "button": "b-plus"
+      },
+      "do": [
+        {
+          "op": "sound.play",
+          "dev": "train1",
+          "sound": "horn"
+        }
+      ]
+    },
+    {
+      "when": {
+        "type": "button",
+        "dev": "remote1",
+        "button": "b-minus"
+      },
+      "do": [
+        {
+          "op": "motor.stop",
+          "dev": "train1"
+        },
+        {
+          "op": "rgb.set",
+          "dev": "train1",
+          "color": "red"
+        },
+        {
+          "op": "wait.until",
+          "until": {
+            "type": "button",
+            "dev": "remote1",
+            "button": "b-plus"
+          }
+        },
+        {
+          "op": "rgb.set",
+          "dev": "train1",
+          "color": "green"
+        },
+        {
+          "op": "motor.run",
+          "dev": "train1",
+          "speed": "slow"
+        }
+      ]
+    }
+  ]
+}

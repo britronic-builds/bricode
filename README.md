@@ -31,8 +31,8 @@ project.
 
 Status: the contracts in [spec/](spec/README.md) are defined. The engine runs programs of
 levels 1 and 2. The editor ([web/](web/README.md)) has level 0 (direct control without
-programs), level 1 (picture chain) and the parent area. Level 2, level 3 and the simulator
-are still missing. See [docs/roadmap.md](docs/roadmap.md) and
+programs), level 1 (picture chain), level 2 (when-then) and the parent area. Level 3 and the
+simulator are still missing. See [docs/roadmap.md](docs/roadmap.md) and
 [docs/STATUS.md](docs/STATUS.md).
 
 ## Development

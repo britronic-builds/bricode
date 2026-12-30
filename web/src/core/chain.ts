@@ -1,6 +1,6 @@
-// The picture chain of level 1: one row of steps, and how often it runs.
+// The picture chain of level 1, one row of steps and how often it runs, and the rows of level 2.
 
-import type { Manifest, Program, Step } from "./types";
+import type { Manifest, Program, Rule, Step, Trigger } from "./types";
 
 /** `1` is a chain without a repeat arrow. */
 export type ChainCount = 1 | 2 | 3 | 4 | 5 | 6 | "forever";
@@ -12,24 +12,46 @@ export interface Chain {
   count: ChainCount;
 }
 
-/** The program a chain stands for: one rule that begins with the start. */
-export function chainProgram({ steps, count }: Chain): Program {
-  const row = structuredClone(steps) as Step[];
-  const all: Step[] = count === 1 ? row : [{ op: "repeat", count, do: row }];
-  return { v: 1, level: 1, rules: [{ when: { type: "start" }, do: all }] };
+/** A row of level 2: a chain that begins with a trigger. */
+export interface Row extends Chain {
+  when: Trigger;
 }
 
-/** The other way round; undefined if the program is not a chain. */
-export function programChain({ rules }: Program): Chain | undefined {
-  const [rule] = rules;
-  if (rules.length !== 1 || rule?.when.type !== "start") return undefined;
+const START: Trigger = { type: "start" };
+
+/** The program that rows stand for: one rule per row. `finishProgram` sets the right level. */
+export function rowsProgram(rows: readonly Row[]): Program {
+  const rules = rows.map(({ when, steps, count }): Rule => {
+    const row = structuredClone(steps) as Step[];
+    return {
+      when: structuredClone(when),
+      do: count === 1 ? row : [{ op: "repeat", count, do: row }],
+    };
+  });
+  return { v: 1, level: 1, rules };
+}
+
+/** The program a chain stands for: one rule that begins with the start. */
+export function chainProgram(chain: Chain): Program {
+  return rowsProgram([{ when: START, ...chain }]);
+}
+
+/** The other way round; undefined if the program is more than rows. */
+export function programRows({ rules }: Program): Row[] | undefined {
+  const rows = rules.map(rowOf);
+  return rows.every((row) => row !== undefined) ? rows : undefined;
+}
+
+/** The row for a rule, undefined if it has something that only level 3 shows. */
+function rowOf({ when, mode = "restart", do: all }: Rule): Row | undefined {
+  if (mode !== "restart" || when.type === "timer" || when.type === "message") return undefined;
   const isRow = (steps: readonly Step[]) => steps.every(({ op }) => op !== "repeat" && op !== "if");
-  const [first] = rule.do;
-  if (rule.do.length === 1 && first?.op === "repeat") {
+  const [first] = all;
+  if (all.length === 1 && first?.op === "repeat") {
     const count = CHAIN_COUNTS.find((it) => it === first.count);
-    return count !== undefined && isRow(first.do) ? { steps: first.do, count } : undefined;
+    return count !== undefined && isRow(first.do) ? { when, steps: first.do, count } : undefined;
   }
-  return isRow(rule.do) ? { steps: rule.do, count: 1 } : undefined;
+  return isRow(all) ? { when, steps: all, count: 1 } : undefined;
 }
 
 /**

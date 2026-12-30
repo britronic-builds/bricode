@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   chainProgram,
   finishProgram,
-  programChain,
+  programRows,
   type ImmediateAction,
   type Step,
 } from "../../src/core";
@@ -247,7 +247,7 @@ describe("recorder", () => {
     ]).finish();
     const program = finishProgram(chainProgram({ steps, count: 2 }), train);
     expect(program.level).toBe(2);
-    expect(programChain(program)).toEqual({ steps, count: 2 });
+    expect(programRows(program)).toEqual([{ when: { type: "start" }, steps, count: 2 }]);
     expect(isRecorded(steps)).toBe(true);
     expect(isRecorded([...steps, { op: "wait", time: "short" }])).toBe(false);
     const groups = groupsOf(train, new Icons([baseIconset], "en"));

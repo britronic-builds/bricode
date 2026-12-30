@@ -42,23 +42,27 @@ test("offers the levels up to maxLevel; those that do not exist yet are locked",
   page,
 }) => {
   await openEditor(page, "lights");
-  const parent = await openParentArea(page);
+  let parent = await openParentArea(page);
   await expect(parent.locator(".bc-level")).toHaveCount(3);
   await expect(parent.locator('[data-level="0"]')).toBeEnabled();
   await expect(parent.locator('[data-level="0"]')).toHaveAttribute("aria-pressed", "true");
   await expect(parent.locator('[data-level="1"]')).toBeEnabled();
-  await expect(parent.locator('[data-level="2"]')).toBeDisabled();
-  await expect(parent.locator('[data-level="2"]')).toContainText("coming later");
+  await expect(parent.locator('[data-level="2"]')).toBeEnabled();
   await parent.locator('[data-level="0"]').tap();
   await expect
     .poll(() => sentMessages(page))
     .toEqual([{ t: "settings.set", settings: { level: 0 } }]);
+
+  await openEditor(page, "train");
+  parent = await openParentArea(page);
+  await expect(parent.locator('[data-level="3"]')).toBeDisabled();
+  await expect(parent.locator('[data-level="3"]')).toContainText("coming later");
 });
 
 test("a level that does not exist falls back to one that does", async ({ page }) => {
   await openEditor(page, "train");
-  await emulate(page, { t: "settings", settings: { level: 2 } });
-  await expect(page.locator("main")).toHaveAttribute("data-level", "1");
+  await emulate(page, { t: "settings", settings: { level: 3 } });
+  await expect(page.locator("main")).toHaveAttribute("data-level", "2");
 });
 
 test("changes the language here and on the device, and keeps it", async ({ page }) => {
