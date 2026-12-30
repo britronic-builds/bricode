@@ -82,6 +82,12 @@ Tapping a tile cycles through its settings: no menu, no dialog. If there are sev
 devices, their tiles stand on the shelf in groups with the picture of the device. If two
 devices have the same tile, it also carries a small picture of its device in the row.
 
+**At the same time.** A button below the places changes the view: what the device does at
+the same time then stands on top of each other in a stack, and the row only goes on to the
+right where time passes. A tile dropped onto a stack joins it, unless it changes the same
+thing as another tile there; then it gets a place of its own. The program is the same in
+both views.
+
 **Recording.** A camera below the places records: what the child drives by hand and taps
 on the shelf becomes the row, with the same speeds and pauses. Recorded tiles carry a red
 dot; tapping switches to the usual values and back. Tapping the camera once more, the

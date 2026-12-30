@@ -61,6 +61,20 @@ export function takesTime(step: Step | undefined, manifest: Manifest): boolean {
   );
 }
 
+/** Seconds a command stays at least, unless the manifest says otherwise. */
+const DEFAULT_HOLD = 0.5;
+
+/** How long a command stays before the next one for the same property, in seconds. */
+function holdOf(step: Step, manifest: Manifest): number {
+  if (!("dev" in step)) return 0;
+  const caps = manifest.devices.find(({ role }) => role === step.dev)?.caps;
+  const source =
+    step.op === "act"
+      ? caps?.custom?.actions?.find(({ name }) => name === step.name)
+      : caps?.[step.op.split(".")[0] as "motor" | "light" | "rgb" | "sound" | "position"];
+  return source?.hold ?? DEFAULT_HOLD;
+}
+
 /** What a step changes: two steps with the same answer do not run at once, the first one stays a while. */
 function propertyOf(step: Step, manifest: Manifest): string | undefined {
   switch (step.op) {
@@ -86,6 +100,38 @@ export function runAtOnce(steps: readonly Step[], manifest: Manifest): boolean {
   if (steps.some((step) => takesTime(step, manifest))) return false;
   const properties = steps.map((step) => propertyOf(step, manifest));
   return new Set(properties).size === properties.length;
+}
+
+/**
+ * The indexes of the steps, grouped by the moment at which the device carries them out in the
+ * first round. A step that takes time stands alone. Follows "Minimum time" in
+ * docs/program-format.md.
+ */
+export function simultaneous(steps: readonly Step[], manifest: Manifest): number[][] {
+  const groups: number[][] = [];
+  /** Milliseconds since the last step that took time. */
+  let now = 0;
+  /** From when on a property may change again. */
+  const free = new Map<string | undefined, number>();
+  let alone = true;
+  steps.forEach((step, index) => {
+    const takes = takesTime(step, manifest);
+    const property = propertyOf(step, manifest);
+    const at = Math.max(now, free.get(property) ?? 0);
+    const group = groups.at(-1);
+    if (group && !alone && !takes && at === now) group.push(index);
+    else groups.push([index]);
+    alone = takes;
+    if (takes) {
+      // Only the time of the program itself counts then.
+      now = 0;
+      free.clear();
+    } else {
+      now = at;
+      free.set(property, at + Math.round(holdOf(step, manifest) * 1000));
+    }
+  });
+  return groups;
 }
 
 /** The steps between two reports. They take no time, so the device does not report them. */

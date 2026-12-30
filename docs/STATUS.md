@@ -7,7 +7,7 @@
 | KB-03 | open | | |
 | KB-04 | done | Web skeleton (TypeScript, Vite), `core` with generated types and rules, `WebSocketRuntime`, `FakeRuntime`, `RecordedRuntime`, base icon set, example icon set for a train, level 0, parent area, development page | Tested with Chromium only |
 | KB-05 | open | | |
-| KB-06 | done | Picture chain: shelf from the manifest, tapping and dragging, repeating, trying out, start, lit tile, six places stored on the device (K53), recording of what was driven by hand (K59), clearing a whole chain and bringing it back (K61), sounds in the driving bar (K62), arrangement that fits the screen (K63) | Tested with Chromium only |
+| KB-06 | done | Picture chain: shelf from the manifest, tapping and dragging, repeating, trying out, start, lit tile, six places stored on the device (K53), recording of what was driven by hand (K59), clearing a whole chain and bringing it back (K61), sounds in the driving bar (K62), arrangement that fits the screen (K63), view with stacks for what happens at the same time (K64) | Tested with Chromium only |
 | KB-07 | open | | |
 | KB-08 | open | | |
 | KB-09 | open | | |
@@ -109,6 +109,8 @@ Sessions note here what they notice outside their work package.
   children who cannot read (for example its first tiles).
 - The icon set `robot` of the arm manifest does not exist. The three axes therefore show
   the same general picture with one to three dots.
+- The stacks (K64) show the first round of a chain. From the second round on, a command at the
+  end of the row can hold back the first one for the minimum time.
 - Home screen and full screen (K56) were checked with Chromium on a PC only.
 - The browser test "one tap to driving by hand, one tap back" (`swap.spec.ts`) and "an
   action that waits for the child counts as waiting" (`level1.spec.ts`) fail now and then.

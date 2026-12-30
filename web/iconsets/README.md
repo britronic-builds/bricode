@@ -22,14 +22,14 @@ the picture of the capability or draws one. `example-train/` belongs to
 A project's set can replace any of them. `light-blink` is there for custom actions: name it as
 `icon` in the manifest.
 
-| For                                                 | Names                                                                                                                                                                  |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Devices, sounds, buttons, custom actions and events | `icon` from the manifest, else `sound-<name>`, `button-<name>`, `custom-<name>`                                                                                        |
-| Capabilities                                        | `motor`, `light`, `rgb`, `sound`, `position`, `color-sensor`, `distance-sensor`, `buttons`, `custom`                                                                   |
-| Steps                                               | the op with `-` instead of `.` (`wait-until`, `var-set`); `motor-fwd`, `motor-rev`, `motor-stop`; `stop` for `stop.all`; the capability for the other actions          |
-| Triggers                                            | `when-<type>`                                                                                                                                                          |
-| Values                                              | `speed-<symbol>`, `time-<symbol>`, `light-<symbol>`, `color-<name>`, `color-none`, `position-<name>`, `count-1` to `count-6`, `count-forever`                          |
-| Editor                                              | `stop`, `lock`, `level-0` to `level-3`, `connecting`, `offline`, `help-adult`, `bin`, `clear`, `undo`, `record` (always from `base/` for `stop` and `lock` in the bar) |
+| For                                                 | Names                                                                                                                                                                                             |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Devices, sounds, buttons, custom actions and events | `icon` from the manifest, else `sound-<name>`, `button-<name>`, `custom-<name>`                                                                                                                   |
+| Capabilities                                        | `motor`, `light`, `rgb`, `sound`, `position`, `color-sensor`, `distance-sensor`, `buttons`, `custom`                                                                                              |
+| Steps                                               | the op with `-` instead of `.` (`wait-until`, `var-set`); `motor-fwd`, `motor-rev`, `motor-stop`; `stop` for `stop.all`; the capability for the other actions                                     |
+| Triggers                                            | `when-<type>`                                                                                                                                                                                     |
+| Values                                              | `speed-<symbol>`, `time-<symbol>`, `light-<symbol>`, `color-<name>`, `color-none`, `position-<name>`, `count-1` to `count-6`, `count-forever`                                                     |
+| Editor                                              | `stop`, `lock`, `level-0` to `level-3`, `connecting`, `offline`, `help-adult`, `bin`, `clear`, `undo`, `record`, `view-row`, `view-stacks` (always from `base/` for `stop` and `lock` in the bar) |
 
 ## Style
 

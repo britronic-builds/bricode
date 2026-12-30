@@ -79,6 +79,15 @@ export class Places {
     saveChains(this.manifest);
   }
 
+  /** How this tablet shows the chains; the chains themselves do not know it. */
+  get stacked(): boolean {
+    return this.data.stacked ?? false;
+  }
+  set stacked(on: boolean) {
+    this.data.stacked = on;
+    saveChains(this.manifest);
+  }
+
   /** Whether something is in this place, here or on the device. */
   isFilled(place: Place): boolean {
     const chain = this.data.chains[place];

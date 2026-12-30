@@ -51,6 +51,22 @@ for (const [width, height] of SIZES) {
       expect(await cutOff(page, ".bc-places > *:not([hidden])", ".bc-places")).toEqual([]);
       await expectLargeTargets(page.locator("button"));
     });
+
+    test("chain: stacks without scrolling", async ({ page }) => {
+      await setLevel(page, 1);
+      await openEditor(page, "railway");
+      const tile = (icon: string) =>
+        page.locator(`.bc-shelf .bc-tile:has(> .bc-picture [data-icon$="/${icon}"])`).first();
+      await page.locator(".bc-view").tap();
+      for (let i = 0; i < 2; i++) {
+        for (const icon of ["motor-fwd", "color-red", "sound-horn", "time-short"]) {
+          await tile(icon).tap();
+        }
+      }
+      await expect(page.locator(".bc-stack")).toHaveCount(4);
+      expect(await cutOff(page, ".bc-chain > *, .bc-stack > *", ".bc-chain")).toEqual([]);
+      await expectLargeTargets(page.locator("button"));
+    });
   });
 }
 

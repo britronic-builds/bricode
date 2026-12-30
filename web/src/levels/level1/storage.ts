@@ -23,6 +23,8 @@ export interface StoredChains {
   cleared: Partial<Record<Place, StoredChain>>;
   /** The program that was started last, as text. */
   started?: string;
+  /** Tiles that act at the same time are shown on top of each other. */
+  stacked?: boolean;
 }
 
 /** Key in the storage of the browser, one per project. */
@@ -63,6 +65,7 @@ function read(key: string): StoredChains {
     chains: readAll(data.chains),
     cleared: readAll(data.cleared),
     ...(typeof data.started === "string" && { started: data.started }),
+    ...(data.stacked === true && { stacked: true }),
   };
 }
 
