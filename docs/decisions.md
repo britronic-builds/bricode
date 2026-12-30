@@ -70,6 +70,6 @@
 
 | No. | Question | Default while unanswered |
 |---|---|---|
-| KO1 | Should the repository become public, and when? | Private until K2; the CI of the embedding project needs access until then. |
+| KO1 | Should the repository become public, and when? | Settled: public since 2026-12-30. |
 | KO3 | Does the child choose the level itself, or only the parents? | Only in the parent area. |
 | KO4 | Does the simulator need a scene per project (oval of track with colour marks), or are device pictures that can be operated enough? | Device pictures; scenes later as an extension. |
