@@ -1,0 +1,115 @@
+{
+  "v": 1,
+  "project": { "id": "full-railway", "name": "Railway with lamps", "iconset": "example-train" },
+  "maxLevel": 2,
+  "devices": [
+    {
+      "role": "train1",
+      "name": "Red train",
+      "icon": "train-red",
+      "online": true,
+      "caps": {
+        "motor": {
+          "reverse": true,
+          "speeds": { "slow": 25, "medium": 50, "fast": 100 },
+          "max": 100
+        },
+        "sound": {
+          "hold": 2,
+          "sounds": [
+            { "name": "horn", "icon": "sound-horn" },
+            { "name": "bell", "icon": "sound-bell" }
+          ]
+        },
+        "rgb": { "colors": ["red", "yellow", "green", "blue", "white", "off"] },
+        "custom": {
+          "actions": [
+            {
+              "name": "blink",
+              "icon": "light-blink",
+              "level": 1,
+              "changes": "rgb",
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "display1",
+      "name": "Display",
+      "icon": "display",
+      "online": true,
+      "caps": {
+        "custom": {
+          "actions": [
+            { "name": "board", "icon": "scene-board", "until": "tapped" },
+            { "name": "alight", "icon": "scene-alight", "until": "tapped" },
+            { "name": "load", "icon": "scene-load", "until": "tapped" },
+            { "name": "unload", "icon": "scene-unload", "until": "tapped" }
+          ],
+          "events": [{ "name": "tapped", "icon": "when-event" }]
+        }
+      }
+    },
+    {
+      "role": "leds1",
+      "name": "Lamps",
+      "icon": "leds",
+      "online": true,
+      "caps": {
+        "rgb": { "colors": ["red", "yellow", "green", "blue", "white", "off"] },
+        "custom": {
+          "actions": [
+            {
+              "name": "blink",
+              "icon": "light-blink",
+              "level": 1,
+              "changes": "rgb",
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            {
+              "name": "pulse",
+              "icon": "leds-pulse",
+              "level": 1,
+              "changes": "rgb",
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            {
+              "name": "chase",
+              "icon": "leds-chase",
+              "level": 1,
+              "changes": "rgb",
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            { "name": "rainbow", "icon": "leds-rainbow", "level": 1, "changes": "rgb" }
+          ]
+        }
+      }
+    }
+  ]
+}

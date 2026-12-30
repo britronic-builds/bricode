@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "description": "A calculated duration is rounded to tenths; 0 or less does not wait.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": { "fn": "sub", "a": 1, "b": 3 } },
+          { "op": "sound.play", "dev": "train1", "sound": "horn" },
+          { "op": "wait", "time": { "fn": "div", "a": 1, "b": 4 } },
+          { "op": "sound.play", "dev": "train1", "sound": "bell" }
+        ]
+      }
+    ]
+  },
+  "until": 300,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 300, "op": "sound.play", "dev": "train1", "sound": "bell" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [2] }] },
+      { "at": 300, "state": "stopped", "rules": [] }
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "v": 1,
+  "title": "Example set for spec/examples/manifests/train.json",
+  "license": "GPL-3.0-only",
+  "icons": {
+    "display": {
+      "file": "display.svg",
+      "de": "Bildschirm am Zug",
+      "en": "display on the train"
+    },
+    "gate": {
+      "file": "gate.svg",
+      "de": "Schranke",
+      "en": "gate"
+    },
+    "gate-blink": {
+      "file": "gate-blink.svg",
+      "de": "Schranke blinkt",
+      "en": "gate flashes"
+    },
+    "gate-passed": {
+      "file": "gate-passed.svg",
+      "de": "Zug ist vorbei",
+      "en": "train has passed"
+    },
+    "gate-signal": {
+      "file": "gate-signal.svg",
+      "de": "Schranke gibt ein Signal",
+      "en": "gate gives a signal"
+    },
+    "leds": {
+      "file": "leds.svg",
+      "de": "Lichter am Bildschirm",
+      "en": "lights beside the display"
+    },
+    "leds-chase": {
+      "file": "leds-chase.svg",
+      "de": "Lauflicht",
+      "en": "running light"
+    },
+    "leds-pulse": {
+      "file": "leds-pulse.svg",
+      "de": "Licht wird heller und dunkler",
+      "en": "light gets brighter and darker"
+    },
+    "leds-rainbow": {
+      "file": "leds-rainbow.svg",
+      "de": "Regenbogenlicht",
+      "en": "rainbow light"
+    },
+    "position-closed": {
+      "file": "position-closed.svg",
+      "de": "Schranke zu",
+      "en": "gate closed"
+    },
+    "position-open": {
+      "file": "position-open.svg",
+      "de": "Schranke auf",
+      "en": "gate open"
+    },
+    "scene-alight": {
+      "file": "scene-alight.svg",
+      "de": "Aussteigen",
+      "en": "people get off"
+    },
+    "scene-board": {
+      "file": "scene-board.svg",
+      "de": "Einsteigen",
+      "en": "people get on"
+    },
+    "scene-load": {
+      "file": "scene-load.svg",
+      "de": "Beladen",
+      "en": "load the wagon"
+    },
+    "scene-unload": {
+      "file": "scene-unload.svg",
+      "de": "Entladen",
+      "en": "unload the wagon"
+    },
+    "signal": {
+      "file": "signal.svg",
+      "de": "Signal",
+      "en": "signal"
+    },
+    "sound-bell": {
+      "file": "sound-bell.svg",
+      "de": "Glocke",
+      "en": "bell"
+    },
+    "sound-horn": {
+      "file": "sound-horn.svg",
+      "de": "Hupe",
+      "en": "horn"
+    },
+    "train-red": {
+      "file": "train-red.svg",
+      "de": "rote Lok",
+      "en": "red engine"
+    }
+  }
+}

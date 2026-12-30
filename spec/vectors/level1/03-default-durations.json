@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "description": "Without durations in the manifest: 1, 3 and 5 seconds. Default brightness: 0, 30, 100.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "light.set", "dev": "chain1", "level": "bright" },
+          { "op": "wait", "time": "short" },
+          { "op": "light.set", "dev": "chain1", "level": "dim" },
+          { "op": "wait", "time": "medium" },
+          { "op": "light.set", "dev": "chain1", "level": "off" },
+          { "op": "wait", "time": "long" },
+          { "op": "light.set", "dev": "chain1", "level": "bright" }
+        ]
+      }
+    ]
+  },
+  "until": 9000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "light.set", "dev": "chain1", "level": 100 },
+      { "at": 1000, "op": "light.set", "dev": "chain1", "level": 30 },
+      { "at": 4000, "op": "light.set", "dev": "chain1", "level": 0 },
+      { "at": 9000, "op": "light.set", "dev": "chain1", "level": 100 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [3] }] },
+      { "at": 4000, "state": "running", "rules": [{ "rule": 0, "path": [5] }] },
+      { "at": 9000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

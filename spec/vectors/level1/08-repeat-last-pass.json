@@ -1,0 +1,84 @@
+{
+  "v": 1,
+  "description": "After the last pass there is no pause.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "horn"
+    },
+    "maxLevel": 1,
+    "devices": [
+      {
+        "role": "train1",
+        "caps": {
+          "sound": {
+            "sounds": [
+              {
+                "name": "horn"
+              }
+            ],
+            "hold": 0
+          }
+        }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "repeat",
+            "count": 2,
+            "do": [
+              {
+                "op": "sound.play",
+                "dev": "train1",
+                "sound": "horn"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "until": 300,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "sound.play",
+        "dev": "train1",
+        "sound": "horn"
+      },
+      {
+        "at": 100,
+        "op": "sound.play",
+        "dev": "train1",
+        "sound": "horn"
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 100,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

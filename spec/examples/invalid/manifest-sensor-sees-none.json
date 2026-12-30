@@ -1,0 +1,15 @@
+{
+  "description": "none is reserved for: no colour recognised.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [{ "role": "eye1", "caps": { "color-sensor": { "colors": ["red", "none"] } } }]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "/devices/0/caps/color-sensor/colors/1 must NOT be valid"
+  }
+}

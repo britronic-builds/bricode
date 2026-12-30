@@ -1,0 +1,143 @@
+{
+  "v": 1,
+  "description": "`changes` lets a custom action take turns with a capability, each with its own `hold`. The program ends only after the minimum time of a custom action, because the device may end that with the program.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "lamp"
+    },
+    "maxLevel": 1,
+    "devices": [
+      {
+        "role": "lamp1",
+        "caps": {
+          "rgb": {
+            "colors": ["red", "off"]
+          },
+          "custom": {
+            "actions": [
+              {
+                "name": "blink",
+                "changes": "rgb",
+                "hold": 1
+              },
+              {
+                "name": "beep"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "rgb.set",
+            "dev": "lamp1",
+            "color": "red"
+          },
+          {
+            "op": "act",
+            "dev": "lamp1",
+            "name": "blink"
+          },
+          {
+            "op": "act",
+            "dev": "lamp1",
+            "name": "beep"
+          },
+          {
+            "op": "rgb.set",
+            "dev": "lamp1",
+            "color": "off"
+          },
+          {
+            "op": "act",
+            "dev": "lamp1",
+            "name": "blink"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 3000,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "red"
+      },
+      {
+        "at": 500,
+        "op": "act",
+        "dev": "lamp1",
+        "name": "blink"
+      },
+      {
+        "at": 500,
+        "op": "act",
+        "dev": "lamp1",
+        "name": "beep"
+      },
+      {
+        "at": 1500,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "off"
+      },
+      {
+        "at": 2000,
+        "op": "act",
+        "dev": "lamp1",
+        "name": "blink"
+      }
+    ],
+    "run": [
+      {
+        "at": 500,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [2]
+          }
+        ]
+      },
+      {
+        "at": 1500,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [3]
+          }
+        ]
+      },
+      {
+        "at": 2990,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [4]
+          }
+        ]
+      },
+      {
+        "at": 3000,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

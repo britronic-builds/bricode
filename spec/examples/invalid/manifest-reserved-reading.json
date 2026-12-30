@@ -1,0 +1,28 @@
+{
+  "description": "A reading must not be named like a key of the state message.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "eye1",
+        "caps": {
+          "distance-sensor": {
+            "values": {
+              "distance": { "unit": "cm", "min": 0, "max": 50 },
+              "color": { "unit": "", "min": 0, "max": 1 }
+            },
+            "near": 10
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "/devices/0/caps/distance-sensor/values must NOT be valid; /devices/0/caps/distance-sensor/values property name must be valid"
+  }
+}

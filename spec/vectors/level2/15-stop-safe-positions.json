@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "description": "On stop only positions with a safe value move; the others stay.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "position.set", "dev": "base1", "pos": "left" },
+          { "op": "position.set", "dev": "elbow1", "pos": "down" },
+          { "op": "position.set", "dev": "gripper1", "pos": "closed" },
+          { "op": "motor.run", "dev": "belt1", "speed": "slow" },
+          { "op": "wait", "time": "long" },
+          { "op": "position.set", "dev": "base1", "pos": "right" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 300, "type": "stop" }],
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "position.set", "dev": "base1", "pos": -90 },
+      { "at": 0, "op": "position.set", "dev": "elbow1", "pos": 10 },
+      { "at": 0, "op": "position.set", "dev": "gripper1", "pos": 0 },
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 20 },
+      { "at": 300, "op": "position.set", "dev": "elbow1", "pos": 120 },
+      { "at": 300, "op": "motor.stop", "dev": "belt1" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [4] }] },
+      { "at": 300, "state": "stopped", "rules": [] }
+    ]
+  }
+}

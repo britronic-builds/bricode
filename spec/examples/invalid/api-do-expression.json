@@ -1,0 +1,6 @@
+{
+  "description": "Immediate actions take symbols and numbers, not expressions.",
+  "kind": "api",
+  "document": { "t": "do", "op": "motor.run", "dev": "train1", "speed": { "var": "n" } },
+  "expect": { "by": "schema", "code": "bad-message", "message": "/speed must be string,integer" }
+}

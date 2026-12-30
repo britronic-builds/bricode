@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "level": 2,
+  "rules": [
+    {
+      "when": { "type": "button", "dev": "panel1", "button": "yellow" },
+      "do": [
+        { "op": "light.set", "dev": "lamp1", "level": "bright" },
+        { "op": "wait", "time": 10 },
+        { "op": "light.set", "dev": "lamp1", "level": "off" }
+      ]
+    },
+    {
+      "when": { "type": "button", "dev": "panel1", "button": "green" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": 5,
+          "do": [
+            { "op": "rgb.set", "dev": "star1", "color": "green" },
+            { "op": "wait", "time": 0.5 },
+            { "op": "rgb.set", "dev": "star1", "color": "off" },
+            { "op": "wait", "time": 0.5 }
+          ]
+        },
+        { "op": "sound.play", "dev": "speaker1", "sound": "chime" }
+      ]
+    },
+    {
+      "when": { "type": "button", "dev": "panel1", "button": "blue" },
+      "do": [{ "op": "stop.all" }]
+    }
+  ]
+}

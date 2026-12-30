@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "description": "Repeats until the stop button; stop ends all rules and puts actuators into their safe state in manifest order.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              { "op": "motor.run", "dev": "train1", "speed": "fast" },
+              { "op": "wait", "time": "short" },
+              { "op": "motor.stop", "dev": "train1" },
+              { "op": "wait", "time": "short" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 2500, "type": "stop" }],
+  "until": 6000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 90 },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" },
+      { "at": 2000, "op": "motor.run", "dev": "train1", "speed": 90 },
+      { "at": 2500, "op": "motor.stop", "dev": "train1" },
+      { "at": 2500, "op": "sound.stop", "dev": "train1" },
+      { "at": 2500, "op": "position.set", "dev": "gate1", "pos": 90 }
+    ],
+    "run": [
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [0, 1] }] },
+      { "at": 2500, "state": "stopped", "rules": [] },
+      { "at": 6000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

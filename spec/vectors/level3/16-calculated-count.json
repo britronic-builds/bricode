@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "description": "The count is calculated once on entry; 0 or less skips the steps.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "var.set", "name": "n", "value": 2 },
+          {
+            "op": "repeat",
+            "count": { "var": "n" },
+            "do": [
+              { "op": "sound.play", "dev": "train1", "sound": "horn" },
+              { "op": "var.change", "name": "n", "value": 1 },
+              { "op": "wait", "time": "short" }
+            ]
+          },
+          {
+            "op": "repeat",
+            "count": { "fn": "sub", "a": { "var": "n" }, "b": 4 },
+            "do": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+          },
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" }
+        ]
+      }
+    ]
+  },
+  "until": 2000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 1000, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 2000, "op": "rgb.set", "dev": "lamp1", "color": "green" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1, 2] }] },
+      { "at": 2000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

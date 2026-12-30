@@ -1,0 +1,26 @@
+{
+  "description": "A command would stay longer than 10 seconds.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": {
+      "id": "test"
+    },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "lamp1",
+        "caps": {
+          "motor": {
+            "hold": 11
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "/devices/0/caps/motor/hold must be <= 10"
+  }
+}

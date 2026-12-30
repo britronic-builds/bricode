@@ -1,0 +1,432 @@
+{
+  "v": 1,
+  "title": "bricode base set",
+  "license": "GPL-3.0-only",
+  "icons": {
+    "bin": {
+      "file": "bin.svg",
+      "de": "Mülleimer",
+      "en": "bin"
+    },
+    "button": {
+      "file": "button.svg",
+      "de": "Taste",
+      "en": "button"
+    },
+    "button-blue": {
+      "file": "button-blue.svg",
+      "de": "blaue Taste",
+      "en": "blue button"
+    },
+    "button-green": {
+      "file": "button-green.svg",
+      "de": "grüne Taste",
+      "en": "green button"
+    },
+    "button-orange": {
+      "file": "button-orange.svg",
+      "de": "orange Taste",
+      "en": "orange button"
+    },
+    "button-purple": {
+      "file": "button-purple.svg",
+      "de": "lila Taste",
+      "en": "purple button"
+    },
+    "button-red": {
+      "file": "button-red.svg",
+      "de": "rote Taste",
+      "en": "red button"
+    },
+    "button-white": {
+      "file": "button-white.svg",
+      "de": "weiße Taste",
+      "en": "white button"
+    },
+    "button-yellow": {
+      "file": "button-yellow.svg",
+      "de": "gelbe Taste",
+      "en": "yellow button"
+    },
+    "buttons": {
+      "file": "buttons.svg",
+      "de": "Tasten",
+      "en": "buttons"
+    },
+    "clear": {
+      "file": "clear.svg",
+      "de": "alles löschen",
+      "en": "clear everything"
+    },
+    "color-blue": {
+      "file": "color-blue.svg",
+      "de": "blau",
+      "en": "blue"
+    },
+    "color-green": {
+      "file": "color-green.svg",
+      "de": "grün",
+      "en": "green"
+    },
+    "color-none": {
+      "file": "color-none.svg",
+      "de": "keine Farbe",
+      "en": "no colour"
+    },
+    "color-off": {
+      "file": "color-off.svg",
+      "de": "aus",
+      "en": "off"
+    },
+    "color-orange": {
+      "file": "color-orange.svg",
+      "de": "orange",
+      "en": "orange"
+    },
+    "color-purple": {
+      "file": "color-purple.svg",
+      "de": "lila",
+      "en": "purple"
+    },
+    "color-red": {
+      "file": "color-red.svg",
+      "de": "rot",
+      "en": "red"
+    },
+    "color-sensor": {
+      "file": "color-sensor.svg",
+      "de": "Farbauge",
+      "en": "colour eye"
+    },
+    "color-white": {
+      "file": "color-white.svg",
+      "de": "weiß",
+      "en": "white"
+    },
+    "color-yellow": {
+      "file": "color-yellow.svg",
+      "de": "gelb",
+      "en": "yellow"
+    },
+    "connecting": {
+      "file": "connecting.svg",
+      "de": "verbinden",
+      "en": "connecting"
+    },
+    "count-1": {
+      "file": "count-1.svg",
+      "de": "einmal",
+      "en": "once"
+    },
+    "count-2": {
+      "file": "count-2.svg",
+      "de": "zweimal",
+      "en": "twice"
+    },
+    "count-3": {
+      "file": "count-3.svg",
+      "de": "dreimal",
+      "en": "three times"
+    },
+    "count-4": {
+      "file": "count-4.svg",
+      "de": "viermal",
+      "en": "four times"
+    },
+    "count-5": {
+      "file": "count-5.svg",
+      "de": "fünfmal",
+      "en": "five times"
+    },
+    "count-6": {
+      "file": "count-6.svg",
+      "de": "sechsmal",
+      "en": "six times"
+    },
+    "count-forever": {
+      "file": "count-forever.svg",
+      "de": "immer wieder",
+      "en": "forever"
+    },
+    "custom": {
+      "file": "custom.svg",
+      "de": "Zauberei",
+      "en": "magic"
+    },
+    "distance-sensor": {
+      "file": "distance-sensor.svg",
+      "de": "Abstandsauge",
+      "en": "distance eye"
+    },
+    "eye": {
+      "file": "eye.svg",
+      "de": "Auge",
+      "en": "eye"
+    },
+    "help-adult": {
+      "file": "help-adult.svg",
+      "de": "Hol bitte einen Erwachsenen",
+      "en": "please fetch an adult"
+    },
+    "if": {
+      "file": "if.svg",
+      "de": "wenn",
+      "en": "if"
+    },
+    "lamp": {
+      "file": "lamp.svg",
+      "de": "Lampe",
+      "en": "lamp"
+    },
+    "level-0": {
+      "file": "level-0.svg",
+      "de": "Ausprobieren",
+      "en": "try out"
+    },
+    "level-1": {
+      "file": "level-1.svg",
+      "de": "Bilderkette",
+      "en": "picture chain"
+    },
+    "level-2": {
+      "file": "level-2.svg",
+      "de": "Wenn-Dann",
+      "en": "if-then"
+    },
+    "level-3": {
+      "file": "level-3.svg",
+      "de": "Blöcke",
+      "en": "blocks"
+    },
+    "light": {
+      "file": "light.svg",
+      "de": "Licht",
+      "en": "light"
+    },
+    "light-blink": {
+      "file": "light-blink.svg",
+      "de": "Licht blinkt",
+      "en": "light flashes"
+    },
+    "light-bright": {
+      "file": "light-bright.svg",
+      "de": "Licht hell",
+      "en": "light bright"
+    },
+    "light-dim": {
+      "file": "light-dim.svg",
+      "de": "Licht schwach",
+      "en": "light low"
+    },
+    "light-off": {
+      "file": "light-off.svg",
+      "de": "Licht aus",
+      "en": "light off"
+    },
+    "lock": {
+      "file": "lock.svg",
+      "de": "Schloss",
+      "en": "lock"
+    },
+    "motor": {
+      "file": "motor.svg",
+      "de": "Motor",
+      "en": "motor"
+    },
+    "motor-fwd": {
+      "file": "motor-fwd.svg",
+      "de": "vorwärts",
+      "en": "forward"
+    },
+    "motor-rev": {
+      "file": "motor-rev.svg",
+      "de": "rückwärts",
+      "en": "backward"
+    },
+    "motor-stop": {
+      "file": "motor-stop.svg",
+      "de": "Motor aus",
+      "en": "motor off"
+    },
+    "note": {
+      "file": "note.svg",
+      "de": "Ton",
+      "en": "sound"
+    },
+    "offline": {
+      "file": "offline.svg",
+      "de": "nicht verbunden",
+      "en": "not connected"
+    },
+    "position": {
+      "file": "position.svg",
+      "de": "Stellung",
+      "en": "position"
+    },
+    "position-closed": {
+      "file": "position-closed.svg",
+      "de": "zu",
+      "en": "closed"
+    },
+    "position-down": {
+      "file": "position-down.svg",
+      "de": "runter",
+      "en": "down"
+    },
+    "position-left": {
+      "file": "position-left.svg",
+      "de": "links",
+      "en": "left"
+    },
+    "position-mid": {
+      "file": "position-mid.svg",
+      "de": "Mitte",
+      "en": "middle"
+    },
+    "position-open": {
+      "file": "position-open.svg",
+      "de": "auf",
+      "en": "open"
+    },
+    "position-right": {
+      "file": "position-right.svg",
+      "de": "rechts",
+      "en": "right"
+    },
+    "position-up": {
+      "file": "position-up.svg",
+      "de": "hoch",
+      "en": "up"
+    },
+    "record": {
+      "file": "record.svg",
+      "de": "Aufnehmen",
+      "en": "record"
+    },
+    "repeat": {
+      "file": "repeat.svg",
+      "de": "noch einmal",
+      "en": "again"
+    },
+    "rgb": {
+      "file": "rgb.svg",
+      "de": "buntes Licht",
+      "en": "coloured light"
+    },
+    "send": {
+      "file": "send.svg",
+      "de": "Nachricht schicken",
+      "en": "send a message"
+    },
+    "sound": {
+      "file": "sound.svg",
+      "de": "Ton",
+      "en": "sound"
+    },
+    "speed-fast": {
+      "file": "speed-fast.svg",
+      "de": "schnell",
+      "en": "fast"
+    },
+    "speed-medium": {
+      "file": "speed-medium.svg",
+      "de": "mittel",
+      "en": "medium"
+    },
+    "speed-slow": {
+      "file": "speed-slow.svg",
+      "de": "langsam",
+      "en": "slow"
+    },
+    "start": {
+      "file": "start.svg",
+      "de": "Start",
+      "en": "start"
+    },
+    "stop": {
+      "file": "stop.svg",
+      "de": "Halt",
+      "en": "stop"
+    },
+    "time-long": {
+      "file": "time-long.svg",
+      "de": "lange warten",
+      "en": "wait long"
+    },
+    "time-medium": {
+      "file": "time-medium.svg",
+      "de": "warten",
+      "en": "wait"
+    },
+    "time-short": {
+      "file": "time-short.svg",
+      "de": "kurz warten",
+      "en": "wait a little"
+    },
+    "undo": {
+      "file": "undo.svg",
+      "de": "zurückholen",
+      "en": "bring back"
+    },
+    "var-change": {
+      "file": "var-change.svg",
+      "de": "dazuzählen",
+      "en": "add"
+    },
+    "var-set": {
+      "file": "var-set.svg",
+      "de": "merken",
+      "en": "remember"
+    },
+    "wait": {
+      "file": "wait.svg",
+      "de": "warten",
+      "en": "wait"
+    },
+    "wait-until": {
+      "file": "wait-until.svg",
+      "de": "warten, bis etwas passiert",
+      "en": "wait until something happens"
+    },
+    "when-button": {
+      "file": "when-button.svg",
+      "de": "Taste gedrückt",
+      "en": "button pressed"
+    },
+    "when-color": {
+      "file": "color-sensor.svg",
+      "de": "sieht eine Farbe",
+      "en": "sees a colour"
+    },
+    "when-event": {
+      "file": "when-event.svg",
+      "de": "etwas passiert",
+      "en": "something happens"
+    },
+    "when-far": {
+      "file": "when-far.svg",
+      "de": "nichts ist nah",
+      "en": "nothing is near"
+    },
+    "when-message": {
+      "file": "when-message.svg",
+      "de": "Nachricht kommt",
+      "en": "a message arrives"
+    },
+    "when-near": {
+      "file": "when-near.svg",
+      "de": "etwas ist nah",
+      "en": "something is near"
+    },
+    "when-start": {
+      "file": "start.svg",
+      "de": "wenn es losgeht",
+      "en": "when it starts"
+    },
+    "when-timer": {
+      "file": "when-timer.svg",
+      "de": "Wecker",
+      "en": "alarm clock"
+    }
+  }
+}

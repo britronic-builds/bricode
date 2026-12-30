@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "name": "Three laps",
+  "level": 3,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        { "op": "var.set", "name": "laps", "value": 0 },
+        { "op": "motor.run", "dev": "train1", "speed": "medium" }
+      ]
+    },
+    {
+      "when": { "type": "color", "dev": "sensor1", "color": "green" },
+      "do": [
+        { "op": "var.change", "name": "laps", "value": 1 },
+        {
+          "op": "if",
+          "cond": { "fn": "ge", "a": { "var": "laps" }, "b": 3 },
+          "then": [
+            { "op": "motor.stop", "dev": "train1" },
+            { "op": "send", "name": "finished" }
+          ],
+          "else": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+        }
+      ]
+    },
+    {
+      "when": { "type": "message", "name": "finished" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": 3,
+          "do": [
+            { "op": "rgb.set", "dev": "lamp1", "color": "white" },
+            { "op": "wait", "time": "short" },
+            { "op": "rgb.set", "dev": "lamp1", "color": "off" },
+            { "op": "wait", "time": "short" }
+          ]
+        }
+      ]
+    }
+  ]
+}

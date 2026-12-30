@@ -1,0 +1,17 @@
+{
+  "description": "The device exists but cannot do this.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "rgb.set", "dev": "train1", "color": "red" }] }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "missing-capability",
+    "message": "train1 has no rgb",
+    "at": { "rule": 0, "path": [0], "field": "dev" }
+  }
+}

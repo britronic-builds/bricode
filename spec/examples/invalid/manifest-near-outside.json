@@ -1,0 +1,26 @@
+{
+  "description": "The threshold is outside the range of the reading.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "eye1",
+        "caps": {
+          "distance-sensor": {
+            "values": { "distance": { "unit": "cm", "min": 0, "max": 50 } },
+            "near": 60
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "out-of-range",
+    "message": "eye1: near and far must be between 0 and 50",
+    "at": { "device": 0, "field": "distance-sensor" }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "description": "A rule without steps and a repeat without steps are valid.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [{ "when": { "type": "start" }, "do": [{ "op": "repeat", "count": 3, "do": [] }] }]
+  },
+  "until": 300,
+  "expect": {
+    "actions": [],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [0] }] },
+      { "at": 190, "state": "running", "rules": [{ "rule": 0, "path": [0] }] },
+      { "at": 200, "state": "stopped", "rules": [] }
+    ]
+  }
+}

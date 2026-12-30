@@ -1,0 +1,20 @@
+{
+  "description": "The motor cannot run backwards.",
+  "kind": "program",
+  "manifest": "arm",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "motor.run", "dev": "belt1", "speed": "slow", "dir": "rev" }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "out-of-range",
+    "message": "this motor cannot run backwards",
+    "at": { "rule": 0, "path": [0], "field": "dir" }
+  }
+}

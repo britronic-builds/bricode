@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "description": "Several start rules begin in the order of the program.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.stop", "dev": "train1" }
+        ]
+      },
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" },
+          { "op": "wait", "time": "medium" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "off" }
+        ]
+      }
+    ]
+  },
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" },
+      { "at": 3000, "op": "rgb.set", "dev": "lamp1", "color": "off" }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [
+          { "rule": 0, "path": [1] },
+          { "rule": 1, "path": [1] }
+        ]
+      },
+      { "at": 1000, "state": "running", "rules": [{ "rule": 1, "path": [1] }] },
+      { "at": 3000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

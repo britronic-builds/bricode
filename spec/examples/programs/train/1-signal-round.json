@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "level": 1,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": "forever",
+          "do": [
+            { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+            { "op": "sound.play", "dev": "train1", "sound": "bell" },
+            { "op": "wait", "time": "medium" },
+            { "op": "rgb.set", "dev": "lamp1", "color": "green" },
+            { "op": "act", "dev": "gate1", "name": "blink" },
+            { "op": "wait", "time": "medium" }
+          ]
+        }
+      ]
+    }
+  ]
+}

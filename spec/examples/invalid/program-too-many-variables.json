@@ -1,0 +1,54 @@
+{
+  "description": "33 variables.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "var.set", "name": "v1", "value": 0 },
+          { "op": "var.set", "name": "v2", "value": 0 },
+          { "op": "var.set", "name": "v3", "value": 0 },
+          { "op": "var.set", "name": "v4", "value": 0 },
+          { "op": "var.set", "name": "v5", "value": 0 },
+          { "op": "var.set", "name": "v6", "value": 0 },
+          { "op": "var.set", "name": "v7", "value": 0 },
+          { "op": "var.set", "name": "v8", "value": 0 },
+          { "op": "var.set", "name": "v9", "value": 0 },
+          { "op": "var.set", "name": "v10", "value": 0 },
+          { "op": "var.set", "name": "v11", "value": 0 },
+          { "op": "var.set", "name": "v12", "value": 0 },
+          { "op": "var.set", "name": "v13", "value": 0 },
+          { "op": "var.set", "name": "v14", "value": 0 },
+          { "op": "var.set", "name": "v15", "value": 0 },
+          { "op": "var.set", "name": "v16", "value": 0 },
+          { "op": "var.set", "name": "v17", "value": 0 },
+          { "op": "var.set", "name": "v18", "value": 0 },
+          { "op": "var.set", "name": "v19", "value": 0 },
+          { "op": "var.set", "name": "v20", "value": 0 },
+          { "op": "var.set", "name": "v21", "value": 0 },
+          { "op": "var.set", "name": "v22", "value": 0 },
+          { "op": "var.set", "name": "v23", "value": 0 },
+          { "op": "var.set", "name": "v24", "value": 0 },
+          { "op": "var.set", "name": "v25", "value": 0 },
+          { "op": "var.set", "name": "v26", "value": 0 },
+          { "op": "var.set", "name": "v27", "value": 0 },
+          { "op": "var.set", "name": "v28", "value": 0 },
+          { "op": "var.set", "name": "v29", "value": 0 },
+          { "op": "var.set", "name": "v30", "value": 0 },
+          { "op": "var.set", "name": "v31", "value": 0 },
+          { "op": "var.set", "name": "v32", "value": 0 },
+          { "op": "var.set", "name": "v33", "value": 0 }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "too-many-variables",
+    "message": "more than 32 variables",
+    "at": { "rule": 0, "path": [32] }
+  }
+}

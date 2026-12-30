@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "description": "The step stop.all does the same as the stop button: following steps and other rules do not run.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "fast" },
+          { "op": "wait", "time": "long" },
+          { "op": "sound.play", "dev": "train1", "sound": "horn" }
+        ]
+      },
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "blue" },
+        "do": [{ "op": "stop.all" }, { "op": "sound.play", "dev": "train1", "sound": "bell" }]
+      }
+    ]
+  },
+  "events": [
+    { "at": 1000, "type": "color", "dev": "sensor1", "color": "blue" },
+    { "at": 1500, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 2000, "type": "color", "dev": "sensor1", "color": "blue" }
+  ],
+  "until": 6000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 90 },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" },
+      { "at": 1000, "op": "sound.stop", "dev": "train1" },
+      { "at": 1000, "op": "position.set", "dev": "gate1", "pos": 90 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 1000, "state": "stopped", "rules": [] },
+      { "at": 6000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

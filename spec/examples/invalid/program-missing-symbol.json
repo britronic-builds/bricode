@@ -1,0 +1,17 @@
+{
+  "description": "A symbol of the format this device does not offer.",
+  "kind": "program",
+  "manifest": "lights",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "light.set", "dev": "lamp1", "level": "dim" }] }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-value",
+    "message": "symbol \"dim\" is not one of: off, bright",
+    "at": { "rule": 0, "path": [0], "field": "level" }
+  }
+}

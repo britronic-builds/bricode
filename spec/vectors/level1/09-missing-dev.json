@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "description": "Without dev the only device with the capability is used.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "speed": "medium" },
+          { "op": "rgb.set", "color": "green" },
+          { "op": "sound.play", "sound": "bell" },
+          { "op": "act", "name": "blink" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.stop" }
+        ]
+      }
+    ]
+  },
+  "until": 1000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 60 },
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 0, "op": "act", "dev": "gate1", "name": "blink" },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [4] }] },
+      { "at": 1000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

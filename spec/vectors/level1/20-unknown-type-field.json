@@ -1,0 +1,76 @@
+{
+  "v": 1,
+  "description": "An extra field type on a step is ignored, too: act without dev still looks for actions, not events.",
+  "allowUnknown": true,
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "two-boxes"
+    },
+    "maxLevel": 3,
+    "devices": [
+      {
+        "role": "box1",
+        "caps": {
+          "custom": {
+            "events": [
+              {
+                "name": "blink",
+                "icon": "box-event"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "role": "box2",
+        "caps": {
+          "custom": {
+            "actions": [
+              {
+                "name": "blink",
+                "icon": "box-action"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "act",
+            "type": "event",
+            "name": "blink"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 500,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "act",
+        "dev": "box2",
+        "name": "blink"
+      }
+    ],
+    "run": [
+      {
+        "at": 500,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

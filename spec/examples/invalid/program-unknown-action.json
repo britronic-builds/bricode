@@ -1,0 +1,17 @@
+{
+  "description": "A custom action that is not in the manifest.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "act", "dev": "gate1", "name": "jump" }] }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-value",
+    "message": "action \"jump\" is not one of: blink, signal",
+    "at": { "rule": 0, "path": [0], "field": "name" }
+  }
+}

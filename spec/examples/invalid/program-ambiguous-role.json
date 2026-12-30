@@ -1,0 +1,15 @@
+{
+  "description": "dev is missing and three devices could be meant.",
+  "kind": "program",
+  "manifest": "arm",
+  "document": {
+    "v": 1,
+    "rules": [{ "when": { "type": "start" }, "do": [{ "op": "position.set", "pos": "open" }] }]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "ambiguous-role",
+    "message": "dev is missing and several devices match: base1, elbow1, gripper1",
+    "at": { "rule": 0, "path": [0] }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "A later major version.",
+  "kind": "program",
+  "manifest": "train",
+  "document": { "v": 2, "rules": [] },
+  "expect": {
+    "by": "schema",
+    "code": "bad-version",
+    "message": "format version 2 is not supported",
+    "at": { "field": "v" }
+  }
+}

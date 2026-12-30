@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "description": "Events of the same moment are handled in the order they were reported, not in program order.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "do": [{ "op": "rgb.set", "dev": "lamp1", "color": "red" }]
+      },
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "green" },
+        "do": [{ "op": "rgb.set", "dev": "lamp1", "color": "green" }]
+      }
+    ]
+  },
+  "events": [
+    { "at": 100, "type": "color", "dev": "sensor1", "color": "green" },
+    { "at": 100, "type": "color", "dev": "sensor1", "color": "red" }
+  ],
+  "until": 100,
+  "expect": {
+    "actions": [
+      { "at": 100, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 100, "op": "rgb.set", "dev": "lamp1", "color": "red" }
+    ],
+    "run": [{ "at": 100, "state": "running", "rules": [] }]
+  }
+}

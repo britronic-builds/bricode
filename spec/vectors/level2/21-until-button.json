@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "description": "wait.until goes on only for the named button; earlier presses do not count.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": "short" },
+          { "op": "wait.until", "until": { "type": "button", "dev": "panel1", "button": "green" } },
+          { "op": "light.set", "dev": "lamp1", "level": "bright" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 500, "type": "button", "dev": "panel1", "button": "green" },
+    { "at": 1500, "type": "button", "dev": "panel1", "button": "yellow" },
+    { "at": 2000, "type": "button", "dev": "panel1", "button": "green" }
+  ],
+  "until": 2000,
+  "expect": {
+    "actions": [{ "at": 2000, "op": "light.set", "dev": "lamp1", "level": 100 }],
+    "run": [
+      { "at": 500, "state": "running", "rules": [{ "rule": 0, "path": [0] }] },
+      { "at": 1500, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 2000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

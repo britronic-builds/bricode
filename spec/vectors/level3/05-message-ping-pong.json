@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "description": "Starts of the same rule by messages are at least 100 ms apart, so messages cannot block the device.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "send", "name": "ping" }] },
+      {
+        "when": { "type": "message", "name": "ping" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+          { "op": "send", "name": "pong" }
+        ]
+      },
+      {
+        "when": { "type": "message", "name": "pong" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "blue" },
+          { "op": "send", "name": "ping" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 250, "type": "stop" }],
+  "until": 500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "blue" },
+      { "at": 100, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 100, "op": "rgb.set", "dev": "lamp1", "color": "blue" },
+      { "at": 200, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 200, "op": "rgb.set", "dev": "lamp1", "color": "blue" },
+      { "at": 250, "op": "motor.stop", "dev": "train1" },
+      { "at": 250, "op": "sound.stop", "dev": "train1" },
+      { "at": 250, "op": "position.set", "dev": "gate1", "pos": 90 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 200, "state": "running", "rules": [] },
+      { "at": 250, "state": "stopped", "rules": [] }
+    ]
+  }
+}

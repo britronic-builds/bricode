@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "description": "mode ignore: a trigger while the rule runs has no effect.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "mode": "ignore",
+        "do": [
+          { "op": "sound.play", "dev": "train1", "sound": "horn" },
+          { "op": "wait", "time": "medium" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 1000, "type": "color", "dev": "sensor1", "color": "none" },
+    { "at": 2000, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 2500, "type": "color", "dev": "sensor1", "color": "none" },
+    { "at": 3000, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 3500, "type": "color", "dev": "sensor1", "color": "none" },
+    { "at": 4000, "type": "color", "dev": "sensor1", "color": "red" }
+  ],
+  "until": 4000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 4000, "op": "sound.play", "dev": "train1", "sound": "horn" }
+    ],
+    "run": [
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 3000, "state": "running", "rules": [] },
+      { "at": 4000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] }
+    ]
+  }
+}

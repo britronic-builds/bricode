@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "description": "Numbers instead of symbols; dir rev flips the sign, also of a negative speed.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": 45 },
+          { "op": "position.set", "dev": "gate1", "pos": 135 },
+          { "op": "wait", "time": 0.3 },
+          { "op": "motor.run", "dev": "train1", "speed": -45 },
+          { "op": "wait", "time": 1.5 },
+          { "op": "motor.run", "dev": "train1", "speed": 45, "dir": "rev" },
+          { "op": "wait", "time": 0.1 },
+          { "op": "motor.run", "dev": "train1", "speed": -45, "dir": "rev" },
+          { "op": "wait", "time": 1 },
+          { "op": "motor.run", "dev": "train1", "speed": 0 }
+        ]
+      }
+    ]
+  },
+  "until": 2900,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 45 },
+      { "at": 0, "op": "position.set", "dev": "gate1", "pos": 135 },
+      { "at": 300, "op": "motor.run", "dev": "train1", "speed": -45 },
+      { "at": 1800, "op": "motor.run", "dev": "train1", "speed": -45 },
+      { "at": 1900, "op": "motor.run", "dev": "train1", "speed": 45 },
+      { "at": 2900, "op": "motor.run", "dev": "train1", "speed": 0 }
+    ],
+    "run": [
+      { "at": 300, "state": "running", "rules": [{ "rule": 0, "path": [4] }] },
+      { "at": 2900, "state": "stopped", "rules": [] }
+    ]
+  }
+}

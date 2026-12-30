@@ -1,0 +1,140 @@
+{
+  "v": 1,
+  "description": "Results are rounded to whole percent, half away from zero, and limited to what the device can do. Dividing by 0 gives 0.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "add",
+              "a": 20,
+              "b": {
+                "fn": "mul",
+                "a": 2,
+                "b": 5
+              }
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "sub",
+              "a": 10,
+              "b": 12.5
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "div",
+              "a": 25,
+              "b": 2
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": 50,
+              "b": 3
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "sub",
+              "a": 0,
+              "b": 500
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "div",
+              "a": 7,
+              "b": 0
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "add",
+              "a": 20,
+              "b": 5
+            },
+            "dir": "rev"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 3000,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 30
+      },
+      {
+        "at": 500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -3
+      },
+      {
+        "at": 1000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 13
+      },
+      {
+        "at": 1500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 100
+      },
+      {
+        "at": 2000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -100
+      },
+      {
+        "at": 2500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 0
+      },
+      {
+        "at": 3000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -25
+      }
+    ],
+    "run": [
+      {
+        "at": 3000,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

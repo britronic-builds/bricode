@@ -1,0 +1,12 @@
+{
+  "description": "A required field is missing.",
+  "kind": "program",
+  "manifest": "train",
+  "document": { "v": 1 },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "rules must be a list",
+    "at": { "field": "rules" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "A distance sensor without a threshold.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "eye1",
+        "caps": {
+          "distance-sensor": { "values": { "distance": { "unit": "cm", "min": 0, "max": 50 } } }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "/devices/0/caps/distance-sensor must have required property 'near'"
+  }
+}

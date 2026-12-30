@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "description": "The branch is chosen when the step is reached; its path contains 0 for then and 1 for else.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": "short" },
+          {
+            "op": "if",
+            "cond": { "fn": "lt", "a": { "val": "distance", "dev": "sensor1" }, "b": 5 },
+            "then": [
+              { "op": "motor.stop", "dev": "train1" },
+              { "op": "wait", "time": "short" },
+              { "op": "sound.play", "dev": "train1", "sound": "horn" }
+            ],
+            "else": [
+              { "op": "motor.run", "dev": "train1", "speed": "fast" },
+              { "op": "wait", "time": "short" }
+            ]
+          },
+          {
+            "op": "if",
+            "cond": { "fn": "lt", "a": { "val": "distance", "dev": "sensor1" }, "b": 5 },
+            "then": [
+              { "op": "motor.stop", "dev": "train1" },
+              { "op": "wait", "time": "short" },
+              { "op": "sound.play", "dev": "train1", "sound": "horn" }
+            ],
+            "else": [{ "op": "motor.run", "dev": "train1", "speed": "fast" }]
+          }
+        ]
+      }
+    ]
+  },
+  "before": [{ "type": "value", "dev": "sensor1", "key": "distance", "value": 8 }],
+  "events": [{ "at": 1500, "type": "value", "dev": "sensor1", "key": "distance", "value": 3 }],
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "motor.run", "dev": "train1", "speed": 90 },
+      { "at": 2000, "op": "motor.stop", "dev": "train1" },
+      { "at": 3000, "op": "sound.play", "dev": "train1", "sound": "horn" }
+    ],
+    "run": [
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [1, 1, 1] }] },
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [2, 0, 1] }] },
+      { "at": 3000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

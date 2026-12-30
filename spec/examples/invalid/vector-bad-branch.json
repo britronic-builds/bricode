@@ -1,0 +1,36 @@
+{
+  "description": "The path names a branch of if that does not exist; only 0 and 1 do.",
+  "kind": "vector",
+  "document": {
+    "v": 1,
+    "description": "The path names a branch of if that does not exist; only 0 and 1 do.",
+    "manifest": "train",
+    "program": {
+      "v": 1,
+      "level": 3,
+      "rules": [
+        {
+          "when": { "type": "start" },
+          "do": [
+            {
+              "op": "if",
+              "cond": 1,
+              "then": [{ "op": "wait", "time": "short" }],
+              "else": [{ "op": "wait", "time": "short" }]
+            }
+          ]
+        }
+      ]
+    },
+    "until": 0,
+    "expect": {
+      "actions": [],
+      "run": [{ "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [0, 2, 0] }] }]
+    }
+  },
+  "expect": {
+    "by": "rule",
+    "code": "bad-vector",
+    "message": "no step at rule 0, path [0,2,0] (run state at 0)"
+  }
+}

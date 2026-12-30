@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "description": "Restarting a rule forgets where it was, also inside an endless repeat.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "button", "dev": "panel1", "button": "blue" },
+        "do": [
+          { "op": "rgb.set", "dev": "star1", "color": "white" },
+          { "op": "wait", "time": "short" },
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              { "op": "rgb.set", "dev": "star1", "color": "blue" },
+              { "op": "wait", "time": "short" },
+              { "op": "rgb.set", "dev": "star1", "color": "off" },
+              { "op": "wait", "time": "short" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "button", "dev": "panel1", "button": "blue" },
+    { "at": 2500, "type": "button", "dev": "panel1", "button": "blue" },
+    { "at": 4000, "type": "stop" }
+  ],
+  "until": 4000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "star1", "color": "white" },
+      { "at": 1000, "op": "rgb.set", "dev": "star1", "color": "blue" },
+      { "at": 2000, "op": "rgb.set", "dev": "star1", "color": "off" },
+      { "at": 2500, "op": "rgb.set", "dev": "star1", "color": "white" },
+      { "at": 3500, "op": "rgb.set", "dev": "star1", "color": "blue" },
+      { "at": 4000, "op": "sound.stop", "dev": "speaker1" }
+    ],
+    "run": [
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [2, 3] }] },
+      { "at": 2500, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 3500, "state": "running", "rules": [{ "rule": 0, "path": [2, 1] }] },
+      { "at": 4000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

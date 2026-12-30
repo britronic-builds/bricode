@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "level": 1,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        { "op": "act", "dev": "display1", "name": "board" },
+        { "op": "motor.run", "dev": "train1", "speed": "slow" },
+        { "op": "wait", "time": "long" },
+        { "op": "motor.stop", "dev": "train1" },
+        { "op": "act", "dev": "display1", "name": "alight" }
+      ]
+    }
+  ]
+}

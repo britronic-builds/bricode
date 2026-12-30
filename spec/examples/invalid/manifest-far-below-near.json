@@ -1,0 +1,27 @@
+{
+  "description": "far lies below near.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "eye1",
+        "caps": {
+          "distance-sensor": {
+            "values": { "distance": { "unit": "cm", "min": 0, "max": 50 } },
+            "near": 10,
+            "far": 5
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "out-of-range",
+    "message": "eye1: far 5 is below near 10",
+    "at": { "device": 0, "field": "distance-sensor" }
+  }
+}

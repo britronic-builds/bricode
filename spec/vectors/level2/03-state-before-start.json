@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "description": "What a sensor sees at the start is not a trigger; only a change after the start is.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "do": [{ "op": "sound.play", "dev": "train1", "sound": "horn" }]
+      },
+      {
+        "when": { "type": "near", "dev": "sensor1" },
+        "do": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+      }
+    ]
+  },
+  "before": [
+    { "type": "color", "dev": "sensor1", "color": "red" },
+    { "type": "value", "dev": "sensor1", "key": "distance", "value": 2 }
+  ],
+  "events": [
+    { "at": 100, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 200, "type": "value", "dev": "sensor1", "key": "distance", "value": 3 },
+    { "at": 300, "type": "color", "dev": "sensor1", "color": "none" },
+    { "at": 400, "type": "value", "dev": "sensor1", "key": "distance", "value": 8 },
+    { "at": 500, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 600, "type": "value", "dev": "sensor1", "key": "distance", "value": 1 }
+  ],
+  "until": 600,
+  "expect": {
+    "actions": [
+      { "at": 500, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 600, "op": "sound.play", "dev": "train1", "sound": "bell" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 600, "state": "running", "rules": [] }
+    ]
+  }
+}

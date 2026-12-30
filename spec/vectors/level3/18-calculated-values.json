@@ -1,0 +1,257 @@
+{
+  "v": 1,
+  "description": "Calculated positions, brightness and parameters are rounded and limited to the range in the manifest.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "robot-arm",
+      "name": "Robot arm",
+      "iconset": "robot"
+    },
+    "maxLevel": 3,
+    "devices": [
+      {
+        "role": "base1",
+        "name": "Base",
+        "icon": "arm-base",
+        "caps": {
+          "position": {
+            "positions": {
+              "left": -90,
+              "mid": 0,
+              "right": 90
+            },
+            "min": -90,
+            "max": 90
+          },
+          "custom": {
+            "actions": [
+              {
+                "name": "wave",
+                "icon": "arm-wave",
+                "level": 2,
+                "params": [
+                  {
+                    "name": "speed",
+                    "type": "speed",
+                    "speeds": {
+                      "slow": 10,
+                      "fast": 50
+                    },
+                    "reverse": true
+                  },
+                  {
+                    "name": "side",
+                    "type": "position",
+                    "positions": {
+                      "left": -45,
+                      "right": 45
+                    },
+                    "min": -60,
+                    "max": 60
+                  },
+                  {
+                    "name": "times",
+                    "type": "count"
+                  }
+                ]
+              }
+            ],
+            "events": [
+              {
+                "name": "bumped",
+                "icon": "arm-bumped",
+                "level": 2
+              }
+            ]
+          }
+        }
+      },
+      {
+        "role": "elbow1",
+        "name": "Elbow",
+        "icon": "arm-elbow",
+        "caps": {
+          "position": {
+            "positions": {
+              "up": 120,
+              "down": 10
+            },
+            "min": 0,
+            "max": 120,
+            "safe": "up"
+          }
+        }
+      },
+      {
+        "role": "gripper1",
+        "name": "Gripper",
+        "icon": "arm-gripper",
+        "caps": {
+          "position": {
+            "positions": {
+              "open": 40,
+              "closed": 0
+            },
+            "min": 0,
+            "max": 40
+          }
+        }
+      },
+      {
+        "role": "belt1",
+        "name": "Belt",
+        "icon": "belt",
+        "caps": {
+          "motor": {
+            "speeds": {
+              "slow": 20,
+              "medium": 40,
+              "fast": 60
+            },
+            "max": 80
+          }
+        }
+      },
+      {
+        "role": "eye1",
+        "name": "Eye",
+        "icon": "eye",
+        "caps": {
+          "distance-sensor": {
+            "values": {
+              "distance": {
+                "unit": "mm",
+                "min": 0,
+                "max": 400
+              }
+            },
+            "near": 80,
+            "far": 120
+          }
+        }
+      },
+      {
+        "role": "lamp1",
+        "name": "Bedside lamp",
+        "icon": "lamp",
+        "caps": {
+          "light": {
+            "levels": {
+              "off": 0,
+              "bright": 100
+            }
+          }
+        }
+      }
+    ],
+    "durations": {
+      "short": 0.5,
+      "medium": 1,
+      "long": 2
+    }
+  },
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "position.set",
+            "dev": "elbow1",
+            "pos": {
+              "fn": "mul",
+              "a": 100,
+              "b": 3
+            }
+          },
+          {
+            "op": "position.set",
+            "dev": "base1",
+            "pos": {
+              "fn": "sub",
+              "a": 0,
+              "b": 45.5
+            }
+          },
+          {
+            "op": "light.set",
+            "dev": "lamp1",
+            "level": {
+              "fn": "add",
+              "a": 50,
+              "b": 60
+            }
+          },
+          {
+            "op": "act",
+            "dev": "base1",
+            "name": "wave",
+            "args": {
+              "speed": {
+                "fn": "sub",
+                "a": 0,
+                "b": 10
+              },
+              "side": {
+                "fn": "add",
+                "a": 50,
+                "b": 50
+              },
+              "times": {
+                "fn": "sub",
+                "a": 1,
+                "b": 1
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "until": 500,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "position.set",
+        "dev": "elbow1",
+        "pos": 120
+      },
+      {
+        "at": 0,
+        "op": "position.set",
+        "dev": "base1",
+        "pos": -46
+      },
+      {
+        "at": 0,
+        "op": "light.set",
+        "dev": "lamp1",
+        "level": 100
+      },
+      {
+        "at": 0,
+        "op": "act",
+        "dev": "base1",
+        "name": "wave",
+        "args": {
+          "speed": -10,
+          "side": 60,
+          "times": 1
+        }
+      }
+    ],
+    "run": [
+      {
+        "at": 500,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "description": "A rule that is triggered again while it runs starts from its first step.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "button", "dev": "panel1", "button": "yellow" },
+        "do": [
+          { "op": "light.set", "dev": "lamp1", "level": "bright" },
+          { "op": "wait", "time": "long" },
+          { "op": "light.set", "dev": "lamp1", "level": "off" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 1000, "type": "button", "dev": "panel1", "button": "yellow" },
+    { "at": 3000, "type": "button", "dev": "panel1", "button": "yellow" },
+    { "at": 3500, "type": "button", "dev": "panel1", "button": "blue" }
+  ],
+  "until": 9000,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 3000, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 8000, "op": "light.set", "dev": "lamp1", "level": 0 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 7990, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 8000, "state": "running", "rules": [] }
+    ]
+  }
+}

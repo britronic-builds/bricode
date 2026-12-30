@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "description": "A timer fires after each interval, first after one interval, and restarts its rule if it still runs.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "timer", "every": "short" },
+        "do": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+      },
+      {
+        "when": { "type": "timer", "every": 1.5 },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+          { "op": "wait", "time": 1.4 },
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" },
+          { "op": "wait", "time": "short" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "off" }
+        ]
+      }
+    ]
+  },
+  "until": 4500,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 1500, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 2000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 2900, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 3000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 3000, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 4000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 4400, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 4500, "op": "rgb.set", "dev": "lamp1", "color": "red" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 1500, "state": "running", "rules": [{ "rule": 1, "path": [1] }] },
+      { "at": 3000, "state": "running", "rules": [{ "rule": 1, "path": [1] }] }
+    ]
+  }
+}

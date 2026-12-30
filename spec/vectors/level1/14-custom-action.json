@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "description": "Parameters of custom actions reach the host resolved: seconds instead of symbols.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "act",
+            "dev": "gate1",
+            "name": "signal",
+            "args": {
+              "color": "red",
+              "time": "medium"
+            }
+          },
+          {
+            "op": "wait",
+            "time": "short"
+          },
+          {
+            "op": "act",
+            "dev": "gate1",
+            "name": "signal",
+            "args": {
+              "color": "white",
+              "time": "short"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "until": 1500,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "act",
+        "dev": "gate1",
+        "name": "signal",
+        "args": {
+          "color": "red",
+          "time": 3
+        }
+      },
+      {
+        "at": 1000,
+        "op": "act",
+        "dev": "gate1",
+        "name": "signal",
+        "args": {
+          "color": "white",
+          "time": 1
+        }
+      }
+    ],
+    "run": [
+      {
+        "at": 1490,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [2]
+          }
+        ]
+      },
+      {
+        "at": 1500,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

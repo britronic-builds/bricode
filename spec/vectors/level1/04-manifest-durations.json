@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "description": "Durations come from the manifest.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "belt1", "speed": "slow" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.run", "dev": "belt1", "speed": "medium" },
+          { "op": "wait", "time": "medium" },
+          { "op": "motor.run", "dev": "belt1", "speed": "fast" },
+          { "op": "wait", "time": "long" },
+          { "op": "motor.stop", "dev": "belt1" }
+        ]
+      }
+    ]
+  },
+  "until": 4000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 20 },
+      { "at": 500, "op": "motor.run", "dev": "belt1", "speed": 40 },
+      { "at": 1500, "op": "motor.run", "dev": "belt1", "speed": 60 },
+      { "at": 3500, "op": "motor.stop", "dev": "belt1" }
+    ],
+    "run": [
+      { "at": 500, "state": "running", "rules": [{ "rule": 0, "path": [3] }] },
+      { "at": 3500, "state": "stopped", "rules": [] }
+    ]
+  }
+}

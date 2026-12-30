@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "name": "Red means stop",
+  "level": 2,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [{ "op": "motor.run", "dev": "train1", "speed": "slow" }]
+    },
+    {
+      "when": { "type": "color", "dev": "sensor1", "color": "red" },
+      "do": [
+        { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+        { "op": "motor.stop", "dev": "train1" },
+        { "op": "wait", "time": "long" },
+        { "op": "rgb.set", "dev": "lamp1", "color": "green" },
+        { "op": "motor.run", "dev": "train1", "speed": "slow" }
+      ]
+    },
+    {
+      "when": { "type": "near", "dev": "sensor1" },
+      "do": [{ "op": "sound.play", "dev": "train1", "sound": "horn" }]
+    },
+    {
+      "when": { "type": "event", "dev": "gate1", "name": "passed" },
+      "do": [
+        { "op": "position.set", "dev": "gate1", "pos": "closed" },
+        { "op": "wait", "time": "medium" },
+        { "op": "position.set", "dev": "gate1", "pos": "open" }
+      ]
+    }
+  ]
+}

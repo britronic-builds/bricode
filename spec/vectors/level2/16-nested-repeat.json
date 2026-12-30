@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "description": "A bracket around part of a row, inside another one.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": 2,
+            "do": [
+              {
+                "op": "repeat",
+                "count": 2,
+                "do": [
+                  { "op": "rgb.set", "dev": "star1", "color": "red" },
+                  { "op": "wait", "time": "short" }
+                ]
+              },
+              { "op": "rgb.set", "dev": "star1", "color": "blue" },
+              { "op": "wait", "time": "short" }
+            ]
+          },
+          { "op": "rgb.set", "dev": "star1", "color": "off" }
+        ]
+      }
+    ]
+  },
+  "until": 6000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 1000, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 2000, "op": "rgb.set", "dev": "star1", "color": "blue" },
+      { "at": 3000, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 4000, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 5000, "op": "rgb.set", "dev": "star1", "color": "blue" },
+      { "at": 6000, "op": "rgb.set", "dev": "star1", "color": "off" }
+    ],
+    "run": [
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [0, 0, 1] }] },
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [0, 2] }] },
+      { "at": 5990, "state": "running", "rules": [{ "rule": 0, "path": [0, 2] }] },
+      { "at": 6000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "v": 1,
+  "description": "An action with `until` interrupts everything, so every earlier command has its minimum time first. After the event nothing has to stay any longer.",
+  "manifest": "station",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow"
+          },
+          {
+            "op": "act",
+            "dev": "display1",
+            "name": "board"
+          },
+          {
+            "op": "motor.stop",
+            "dev": "train1"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 800,
+      "type": "event",
+      "dev": "display1",
+      "name": "tapped"
+    }
+  ],
+  "until": 800,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 30
+      },
+      {
+        "at": 500,
+        "op": "act",
+        "dev": "display1",
+        "name": "board"
+      },
+      {
+        "at": 800,
+        "op": "motor.stop",
+        "dev": "train1"
+      }
+    ],
+    "run": [
+      {
+        "at": 490,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 500,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [1]
+          }
+        ]
+      },
+      {
+        "at": 800,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

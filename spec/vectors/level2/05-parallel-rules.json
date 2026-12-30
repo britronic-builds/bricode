@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "description": "Rules run independently; waiting in one does not hold up the other.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              { "op": "rgb.set", "dev": "star1", "color": "red" },
+              { "op": "wait", "time": "short" },
+              { "op": "rgb.set", "dev": "star1", "color": "off" },
+              { "op": "wait", "time": "short" }
+            ]
+          }
+        ]
+      },
+      {
+        "when": { "type": "button", "dev": "panel1", "button": "green" },
+        "do": [
+          { "op": "light.set", "dev": "lamp1", "level": "bright" },
+          { "op": "wait", "time": "medium" },
+          { "op": "light.set", "dev": "lamp1", "level": "off" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 1500, "type": "button", "dev": "panel1", "button": "green" }],
+  "until": 4500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 1000, "op": "rgb.set", "dev": "star1", "color": "off" },
+      { "at": 1500, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 2000, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 3000, "op": "rgb.set", "dev": "star1", "color": "off" },
+      { "at": 4000, "op": "rgb.set", "dev": "star1", "color": "red" },
+      { "at": 4500, "op": "light.set", "dev": "lamp1", "level": 0 }
+    ],
+    "run": [
+      {
+        "at": 1500,
+        "state": "running",
+        "rules": [
+          { "rule": 0, "path": [0, 3] },
+          { "rule": 1, "path": [1] }
+        ]
+      },
+      { "at": 4500, "state": "running", "rules": [{ "rule": 0, "path": [0, 1] }] }
+    ]
+  }
+}

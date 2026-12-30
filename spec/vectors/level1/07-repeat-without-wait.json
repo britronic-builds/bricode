@@ -1,0 +1,125 @@
+{
+  "v": 1,
+  "description": "Passes that take no time start at least 100 ms apart, so an endless loop never blocks the device. `hold` 0: no minimum time.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "one-star"
+    },
+    "maxLevel": 1,
+    "devices": [
+      {
+        "role": "star1",
+        "caps": {
+          "rgb": {
+            "colors": ["red", "blue"],
+            "hold": 0
+          }
+        }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              {
+                "op": "rgb.set",
+                "dev": "star1",
+                "color": "red"
+              },
+              {
+                "op": "rgb.set",
+                "dev": "star1",
+                "color": "blue"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 250,
+      "type": "stop"
+    }
+  ],
+  "until": 400,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "red"
+      },
+      {
+        "at": 0,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "blue"
+      },
+      {
+        "at": 100,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "red"
+      },
+      {
+        "at": 100,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "blue"
+      },
+      {
+        "at": 200,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "red"
+      },
+      {
+        "at": 200,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "blue"
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 240,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 250,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

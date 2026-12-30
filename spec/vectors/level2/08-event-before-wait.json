@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "description": "If a trigger and the end of a wait coincide, the trigger wins and the rule restarts.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "button", "dev": "panel1", "button": "yellow" },
+        "do": [
+          { "op": "light.set", "dev": "lamp1", "level": "bright" },
+          { "op": "wait", "time": "short" },
+          { "op": "light.set", "dev": "lamp1", "level": "off" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "button", "dev": "panel1", "button": "yellow" },
+    { "at": 1000, "type": "button", "dev": "panel1", "button": "yellow" }
+  ],
+  "until": 2000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 1000, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 2000, "op": "light.set", "dev": "lamp1", "level": 0 }
+    ],
+    "run": [
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 2000, "state": "running", "rules": [] }
+    ]
+  }
+}

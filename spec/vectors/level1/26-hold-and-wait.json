@@ -1,0 +1,109 @@
+{
+  "v": 1,
+  "description": "`hold` in the manifest sets the minimum time. If the program waits itself, only that wait counts, even a shorter one.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "one-star"
+    },
+    "maxLevel": 1,
+    "devices": [
+      {
+        "role": "star1",
+        "caps": {
+          "rgb": {
+            "colors": ["red", "blue"],
+            "hold": 1.5
+          }
+        }
+      }
+    ],
+    "durations": {
+      "short": 0.2,
+      "medium": 1,
+      "long": 2
+    }
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "rgb.set",
+            "dev": "star1",
+            "color": "red"
+          },
+          {
+            "op": "rgb.set",
+            "dev": "star1",
+            "color": "blue"
+          },
+          {
+            "op": "wait",
+            "time": "short"
+          },
+          {
+            "op": "rgb.set",
+            "dev": "star1",
+            "color": "red"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 1700,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "red"
+      },
+      {
+        "at": 1500,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "blue"
+      },
+      {
+        "at": 1700,
+        "op": "rgb.set",
+        "dev": "star1",
+        "color": "red"
+      }
+    ],
+    "run": [
+      {
+        "at": 1490,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 1500,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [2]
+          }
+        ]
+      },
+      {
+        "at": 1700,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

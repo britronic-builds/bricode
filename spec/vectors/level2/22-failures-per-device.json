@@ -1,0 +1,65 @@
+{
+  "v": 1,
+  "description": "The run state lists the latest failed action of each device, in manifest order.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.run", "dev": "train1", "speed": "fast" },
+          { "op": "wait", "time": "short" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" }
+        ]
+      },
+      { "when": { "type": "near", "dev": "sensor1" }, "do": [] }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "fail", "dev": "train1", "fail": true },
+    { "at": 0, "type": "fail", "dev": "lamp1", "fail": true },
+    { "at": 1500, "type": "fail", "dev": "lamp1", "fail": false },
+    { "at": 3000, "type": "do", "action": { "op": "rgb.set", "dev": "lamp1", "color": "blue" } }
+  ],
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "red", "ok": false },
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30, "ok": false },
+      { "at": 1000, "op": "motor.run", "dev": "train1", "speed": 90, "ok": false },
+      { "at": 2000, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 3000, "op": "rgb.set", "dev": "lamp1", "color": "blue" }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [{ "rule": 0, "path": [2] }],
+        "failed": [
+          { "dev": "train1", "rule": 0, "path": [1] },
+          { "dev": "lamp1", "rule": 0, "path": [0] }
+        ]
+      },
+      {
+        "at": 1000,
+        "state": "running",
+        "rules": [{ "rule": 0, "path": [4] }],
+        "failed": [
+          { "dev": "train1", "rule": 0, "path": [3] },
+          { "dev": "lamp1", "rule": 0, "path": [0] }
+        ]
+      },
+      {
+        "at": 2000,
+        "state": "running",
+        "rules": [],
+        "failed": [{ "dev": "train1", "rule": 0, "path": [3] }]
+      }
+    ]
+  }
+}

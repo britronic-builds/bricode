@@ -1,0 +1,81 @@
+{
+  "v": 1,
+  "project": { "id": "toy-station", "name": "Toy station", "iconset": "example-train" },
+  "maxLevel": 2,
+  "devices": [
+    {
+      "role": "train1",
+      "name": "Red train",
+      "icon": "train-red",
+      "caps": { "motor": { "reverse": true } }
+    },
+    {
+      "role": "display1",
+      "name": "Display on the train",
+      "icon": "display",
+      "caps": {
+        "custom": {
+          "actions": [
+            { "name": "board", "icon": "scene-board", "until": "tapped" },
+            { "name": "alight", "icon": "scene-alight", "until": "tapped" },
+            { "name": "load", "icon": "scene-load", "until": "tapped" },
+            { "name": "unload", "icon": "scene-unload", "until": "tapped" }
+          ],
+          "events": [{ "name": "tapped", "icon": "when-event" }]
+        }
+      }
+    },
+    {
+      "role": "leds1",
+      "name": "Lamps beside the display",
+      "icon": "leds",
+      "caps": {
+        "rgb": { "colors": ["red", "yellow", "green", "blue", "white", "off"] },
+        "custom": {
+          "actions": [
+            {
+              "name": "blink",
+              "icon": "light-blink",
+              "changes": "rgb",
+              "hold": 1,
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            {
+              "name": "pulse",
+              "icon": "leds-pulse",
+              "changes": "rgb",
+              "hold": 2,
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            {
+              "name": "chase",
+              "icon": "leds-chase",
+              "changes": "rgb",
+              "hold": 1,
+              "params": [
+                {
+                  "name": "color",
+                  "type": "color",
+                  "colors": ["red", "yellow", "green", "blue", "white"]
+                }
+              ]
+            },
+            { "name": "rainbow", "icon": "leds-rainbow", "changes": "rgb", "hold": 2 }
+          ]
+        }
+      }
+    }
+  ]
+}

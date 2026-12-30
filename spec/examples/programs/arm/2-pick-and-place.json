@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "name": "Pick and place",
+  "level": 2,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": "forever",
+          "do": [
+            { "op": "position.set", "dev": "gripper1", "pos": "open" },
+            { "op": "position.set", "dev": "base1", "pos": "left" },
+            { "op": "wait.until", "until": { "type": "near", "dev": "eye1" } },
+            { "op": "position.set", "dev": "elbow1", "pos": "down" },
+            { "op": "wait", "time": "medium" },
+            { "op": "position.set", "dev": "gripper1", "pos": "closed" },
+            { "op": "wait", "time": "short" },
+            { "op": "position.set", "dev": "elbow1", "pos": "up" },
+            { "op": "wait", "time": "medium" },
+            { "op": "position.set", "dev": "base1", "pos": "right" },
+            { "op": "wait", "time": "long" }
+          ]
+        }
+      ]
+    }
+  ]
+}

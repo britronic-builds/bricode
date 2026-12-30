@@ -1,0 +1,111 @@
+{
+  "v": 1,
+  "description": "Numbers above the maximum of the motor are reduced; brightness is a percentage; durations are rounded to tenths.",
+  "manifest": {
+    "v": 1,
+    "project": { "id": "fairy-lights", "name": "Fairy lights" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "chain1",
+        "name": "Light chain",
+        "icon": "light-chain",
+        "caps": {
+          "light": {},
+          "custom": {
+            "actions": [
+              {
+                "name": "twinkle",
+                "icon": "twinkle",
+                "params": [
+                  { "name": "speed", "type": "speed" },
+                  { "name": "times", "type": "count" }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "role": "lamp1",
+        "name": "Bedside lamp",
+        "icon": "lamp",
+        "caps": { "light": { "levels": { "off": 0, "bright": 100 } } }
+      },
+      {
+        "role": "star1",
+        "name": "Star",
+        "icon": "star",
+        "caps": {
+          "rgb": {
+            "colors": ["red", "orange", "yellow", "green", "blue", "purple", "white", "off", "pink"]
+          }
+        }
+      },
+      {
+        "role": "panel1",
+        "name": "Buttons",
+        "icon": "panel",
+        "caps": {
+          "buttons": {
+            "buttons": [
+              { "name": "yellow", "icon": "button-yellow" },
+              { "name": "green", "icon": "button-green" },
+              { "name": "blue", "icon": "button-blue" }
+            ]
+          }
+        }
+      },
+      {
+        "role": "speaker1",
+        "name": "Music box",
+        "icon": "music-box",
+        "online": false,
+        "caps": {
+          "sound": {
+            "sounds": [
+              { "name": "chime", "icon": "sound-chime" },
+              { "name": "lullaby", "icon": "sound-lullaby" }
+            ]
+          }
+        }
+      },
+      {
+        "role": "belt1",
+        "name": "Belt",
+        "icon": "belt",
+        "caps": { "motor": { "speeds": { "slow": 20, "medium": 40, "fast": 60 }, "max": 80 } }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "belt1", "speed": 100 },
+          { "op": "light.set", "dev": "chain1", "level": 55 },
+          { "op": "wait", "time": 0.14 },
+          { "op": "light.set", "dev": "chain1", "level": 0 },
+          { "op": "wait", "time": 0.26 },
+          { "op": "light.set", "dev": "chain1", "level": 100 }
+        ]
+      }
+    ]
+  },
+  "until": 400,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 80 },
+      { "at": 0, "op": "light.set", "dev": "chain1", "level": 55 },
+      { "at": 100, "op": "light.set", "dev": "chain1", "level": 0 },
+      { "at": 400, "op": "light.set", "dev": "chain1", "level": 100 }
+    ],
+    "run": [
+      { "at": 100, "state": "running", "rules": [{ "rule": 0, "path": [4] }] },
+      { "at": 400, "state": "stopped", "rules": [] }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Only actions can be executed immediately, not wait.",
+  "kind": "api",
+  "document": { "t": "do", "op": "wait", "time": "short" },
+  "expect": {
+    "by": "schema",
+    "code": "bad-message",
+    "message": "\"wait\" cannot be executed immediately"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "A number outside the range of the device.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "position.set", "dev": "gate1", "pos": 200 }] }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "out-of-range",
+    "message": "pos must be between 0 and 180, got 200",
+    "at": { "rule": 0, "path": [0], "field": "pos" }
+  }
+}

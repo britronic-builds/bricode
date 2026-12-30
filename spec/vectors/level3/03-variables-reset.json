@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "description": "Every start sets all variables to 0 again.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "var.change", "name": "n", "value": 25 },
+          { "op": "motor.run", "dev": "train1", "speed": { "var": "n" } },
+          { "op": "wait", "time": "long" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 1000, "type": "start" }],
+  "until": 1000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 25 },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" },
+      { "at": 1000, "op": "sound.stop", "dev": "train1" },
+      { "at": 1000, "op": "position.set", "dev": "gate1", "pos": 90 },
+      { "at": 1000, "op": "motor.run", "dev": "train1", "speed": 25 }
+    ],
+    "run": [{ "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [2] }] }]
+  }
+}

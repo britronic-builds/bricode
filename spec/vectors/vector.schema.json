@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bricode.invalid/v1/vectors/vector.schema.json",
+  "title": "bricode test vector",
+  "description": "Manifest + program + events in time -> expected actions and run states. See spec/README.md.",
+  "type": "object",
+  "required": ["v", "description", "manifest", "program", "until", "expect"],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "allowUnknown": {
+      "description": "The vector contains unknown fields on purpose.",
+      "type": "boolean"
+    },
+    "manifest": {
+      "description": "Name of a file in spec/examples/manifests, or a manifest.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "../manifest.schema.json"
+        }
+      ]
+    },
+    "program": {
+      "$ref": "../program.schema.json"
+    },
+    "before": {
+      "description": "Sensor events before the start, without `at`.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/evColor"
+          },
+          {
+            "$ref": "#/$defs/evValue"
+          },
+          {
+            "$ref": "#/$defs/evButton"
+          },
+          {
+            "$ref": "#/$defs/evEvent"
+          }
+        ]
+      }
+    },
+    "events": {
+      "description": "In order of time.",
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": ["at"]
+          },
+          {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/evColor"
+              },
+              {
+                "$ref": "#/$defs/evValue"
+              },
+              {
+                "$ref": "#/$defs/evButton"
+              },
+              {
+                "$ref": "#/$defs/evEvent"
+              },
+              {
+                "$ref": "#/$defs/ctStart"
+              },
+              {
+                "$ref": "#/$defs/ctStop"
+              },
+              {
+                "$ref": "#/$defs/ctDo"
+              },
+              {
+                "$ref": "#/$defs/ctFail"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "until": {
+      "description": "Last tick.",
+      "type": "integer",
+      "minimum": 0,
+      "multipleOf": 10
+    },
+    "expect": {
+      "description": "Expected behaviour.",
+      "type": "object",
+      "properties": {
+        "actions": {
+          "description": "Every action given to the host, in order.",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/outMotorRun"
+              },
+              {
+                "$ref": "#/$defs/outMotorStop"
+              },
+              {
+                "$ref": "#/$defs/outLight"
+              },
+              {
+                "$ref": "#/$defs/outRgb"
+              },
+              {
+                "$ref": "#/$defs/outSound"
+              },
+              {
+                "$ref": "#/$defs/outSoundStop"
+              },
+              {
+                "$ref": "#/$defs/outPosition"
+              },
+              {
+                "$ref": "#/$defs/outAct"
+              }
+            ]
+          }
+        },
+        "run": {
+          "description": "Run state after the tick at `at`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One run state.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "Milliseconds since the program started, a multiple of 10.",
+                "type": "integer",
+                "minimum": 0,
+                "multipleOf": 10
+              },
+              "state": {
+                "enum": ["running", "stopped"]
+              },
+              "rules": {
+                "$ref": "../api.schema.json#/$defs/activeRules"
+              },
+              "failed": {
+                "description": "Default: empty.",
+                "$ref": "../api.schema.json#/$defs/failedActions"
+              }
+            },
+            "required": ["at", "state", "rules"]
+          }
+        }
+      },
+      "required": ["actions", "run"]
+    }
+  },
+  "$defs": {
+    "evColor": {
+      "description": "The sensor sees another colour; `none` for no known colour.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "color"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "color": {
+          "$ref": "../program.schema.json#/$defs/id"
+        }
+      },
+      "required": ["type", "dev", "color"]
+    },
+    "evValue": {
+      "description": "A new reading.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "value"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "key": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "dev", "key", "value"]
+    },
+    "evButton": {
+      "description": "A button was pressed.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "button"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "button": {
+          "$ref": "../program.schema.json#/$defs/id"
+        }
+      },
+      "required": ["type", "dev", "button"]
+    },
+    "evEvent": {
+      "description": "A custom event happened.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "event"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "../program.schema.json#/$defs/id"
+        }
+      },
+      "required": ["type", "dev", "name"]
+    },
+    "ctStart": {
+      "description": "Start the program again.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "start"
+        }
+      },
+      "required": ["type"]
+    },
+    "ctStop": {
+      "description": "Stop button.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "stop"
+        }
+      },
+      "required": ["type"]
+    },
+    "ctDo": {
+      "description": "Immediate action from the editor.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "do"
+        },
+        "action": {
+          "$ref": "../program.schema.json#/$defs/immediateAction"
+        }
+      },
+      "required": ["type", "action"]
+    },
+    "ctFail": {
+      "description": "From now on the host reports failure (or success again) for this device.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "type": {
+          "const": "fail"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "fail": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "dev", "fail"]
+    },
+    "outMotorRun": {
+      "description": "Resolved motor.run.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "motor.run"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        }
+      },
+      "required": ["at", "op", "dev", "speed"]
+    },
+    "outMotorStop": {
+      "description": "Resolved motor.stop.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "motor.stop"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        }
+      },
+      "required": ["at", "op", "dev"]
+    },
+    "outLight": {
+      "description": "Resolved light.set.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "light.set"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": ["at", "op", "dev", "level"]
+    },
+    "outRgb": {
+      "description": "Resolved rgb.set.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "rgb.set"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "color": {
+          "$ref": "../program.schema.json#/$defs/id"
+        }
+      },
+      "required": ["at", "op", "dev", "color"]
+    },
+    "outSound": {
+      "description": "Resolved sound.play.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "sound.play"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "sound": {
+          "$ref": "../program.schema.json#/$defs/id"
+        }
+      },
+      "required": ["at", "op", "dev", "sound"]
+    },
+    "outSoundStop": {
+      "description": "Resolved sound.stop.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "sound.stop"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        }
+      },
+      "required": ["at", "op", "dev"]
+    },
+    "outPosition": {
+      "description": "Resolved position.set.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "position.set"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "pos": {
+          "type": "integer"
+        }
+      },
+      "required": ["at", "op", "dev", "pos"]
+    },
+    "outAct": {
+      "description": "Resolved act.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Milliseconds since the program started, a multiple of 10.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 10
+        },
+        "op": {
+          "const": "act"
+        },
+        "dev": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "ok": {
+          "description": "false if the host reported a failure. Default: true.",
+          "type": "boolean"
+        },
+        "name": {
+          "$ref": "../program.schema.json#/$defs/id"
+        },
+        "args": {
+          "description": "Resolved values: speed in percent, time in seconds.",
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number"]
+          }
+        }
+      },
+      "required": ["at", "op", "dev", "name"]
+    }
+  }
+}

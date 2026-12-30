@@ -1,0 +1,21 @@
+{
+  "description": "The role is not in the manifest.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "motor.stop", "dev": "train1" }] },
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "do": [{ "op": "repeat", "count": 2, "do": [{ "op": "motor.stop", "dev": "train2" }] }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-role",
+    "message": "no device has the role \"train2\"",
+    "at": { "rule": 1, "path": [0, 0], "field": "dev" }
+  }
+}

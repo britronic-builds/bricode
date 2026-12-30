@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "description": "Unknown extra fields are ignored.",
+  "allowUnknown": true,
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "author": "somebody",
+    "rules": [
+      {
+        "when": { "type": "start", "color": 7 },
+        "comment": "x",
+        "do": [{ "op": "motor.run", "dev": "train1", "speed": "slow", "style": { "x": 1 } }]
+      }
+    ]
+  },
+  "until": 0,
+  "expect": {
+    "actions": [{ "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 }],
+    "run": [{ "at": 0, "state": "stopped", "rules": [] }]
+  }
+}

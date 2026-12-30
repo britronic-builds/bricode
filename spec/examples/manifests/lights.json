@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "project": { "id": "fairy-lights", "name": "Fairy lights" },
+  "maxLevel": 2,
+  "devices": [
+    {
+      "role": "chain1",
+      "name": "Light chain",
+      "icon": "light-chain",
+      "caps": {
+        "light": {},
+        "custom": {
+          "actions": [
+            {
+              "name": "twinkle",
+              "icon": "twinkle",
+              "params": [
+                { "name": "speed", "type": "speed" },
+                { "name": "times", "type": "count" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "lamp1",
+      "name": "Bedside lamp",
+      "icon": "lamp",
+      "caps": { "light": { "levels": { "off": 0, "bright": 100 } } }
+    },
+    {
+      "role": "star1",
+      "name": "Star",
+      "icon": "star",
+      "caps": {
+        "rgb": {
+          "colors": ["red", "orange", "yellow", "green", "blue", "purple", "white", "off", "pink"]
+        }
+      }
+    },
+    {
+      "role": "panel1",
+      "name": "Buttons",
+      "icon": "panel",
+      "caps": {
+        "buttons": {
+          "buttons": [
+            { "name": "yellow", "icon": "button-yellow" },
+            { "name": "green", "icon": "button-green" },
+            { "name": "blue", "icon": "button-blue" }
+          ]
+        }
+      }
+    },
+    {
+      "role": "speaker1",
+      "name": "Music box",
+      "icon": "music-box",
+      "online": false,
+      "caps": {
+        "sound": {
+          "sounds": [
+            { "name": "chime", "icon": "sound-chime" },
+            { "name": "lullaby", "icon": "sound-lullaby" }
+          ]
+        }
+      }
+    }
+  ]
+}

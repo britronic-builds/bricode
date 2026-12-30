@@ -1,0 +1,921 @@
+/* Everything below .bricode: the editor may live inside another page. */
+
+html:has(> body > .bricode),
+body:has(> .bricode) {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.bricode {
+  --ink: #263238;
+  --paper: #e8f1f5;
+  --card: #ffffff;
+  --lit: #ffca28;
+  --tile: 84px;
+  --gap: 12px;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100dvh;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    18px/1.4 system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bricode *,
+.bricode *::before,
+.bricode *::after {
+  box-sizing: border-box;
+}
+.bricode [hidden] {
+  display: none !important;
+}
+.bricode button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  /* No zoom on a double tap; scrolling with one finger still works. */
+  touch-action: manipulation;
+}
+.bricode button:focus-visible {
+  outline: 4px solid #1e88e5;
+  outline-offset: 3px;
+}
+
+/* Pictures */
+
+.bc-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bc-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.bc-dots {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+}
+.bc-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Frame: content, and a bar with the stop button that never moves */
+
+.bc-stage {
+  position: relative;
+  min-height: 0;
+}
+.bc-stage > main {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.bc-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 8px max(12px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom));
+  background: #cfdfe6;
+}
+.bc-stop {
+  width: 112px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.bricode .bc-stop,
+.bricode .bc-lock {
+  touch-action: none;
+}
+.bc-lock {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  padding: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.bc-lock .bc-picture {
+  opacity: 0.35;
+}
+.bc-lock:last-child {
+  justify-self: end;
+}
+/* A ring that closes while the locks are held */
+@property --bc-held {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.bc-holding::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#1e88e5 var(--bc-held), transparent 0);
+  mask: radial-gradient(closest-side, transparent 82%, #000 84%);
+  animation: bc-hold 3s linear forwards;
+}
+@keyframes bc-hold {
+  to {
+    --bc-held: 100%;
+  }
+}
+
+/* To driving by hand and back: at the same place on every level, beside the right lock. */
+.bc-bar > .bc-swap {
+  grid-area: 1 / 3;
+  justify-self: end;
+  width: 64px;
+  height: 64px;
+  margin-right: 70px;
+  border-color: #1e88e5;
+}
+.bc-bar:has(> .bc-swap:not([hidden])) > .bc-lock {
+  width: 64px;
+  height: 64px;
+}
+.bc-bar > .bc-lock:last-child {
+  grid-area: 1 / 3;
+}
+
+.bc-waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(232 241 245 / 85%);
+}
+.bc-waiting .bc-picture {
+  width: min(40vmin, 280px);
+  height: min(40vmin, 280px);
+}
+.bc-searching .bc-picture {
+  animation: bc-breathe 1.6s ease-in-out infinite alternate;
+}
+
+/* Level 0 */
+
+/* arrange.ts chooses --tile, --lines and --per-line, so that everything is in view. */
+.bc-space {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.bc-level0 {
+  --gap: 8px;
+  --large: calc(var(--tile) * 1.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  align-content: safe center;
+  gap: 12px;
+  min-height: 100%;
+  padding: 10px;
+}
+.bc-card {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 3px 0 #b4c8d1;
+}
+.bc-card.bc-narrow {
+  flex-direction: column;
+}
+.bc-device {
+  flex: none;
+  width: calc(var(--tile) * 1.2);
+  height: calc(var(--tile) * 1.2);
+}
+/* One control below the other, and on to the next column after --lines. */
+.bc-controls {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--lines, 1), auto);
+  align-content: center;
+  align-items: center;
+  gap: var(--gap) 24px;
+}
+.bc-controls > [data-control="custom"] {
+  display: contents;
+}
+/* A single tile among rows of values: last, where it leaves no hole. */
+.bc-controls > [data-control="custom"]:has(> .bc-action) > .bc-row {
+  order: 1;
+}
+.bc-controls > [data-control="motor"] {
+  display: flex;
+  flex-direction: column;
+  grid-row: span 3;
+  align-self: start;
+  justify-self: start;
+  gap: var(--gap);
+}
+.bricode .bc-row {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--gap);
+}
+.bc-controls .bc-row {
+  width: max-content;
+  max-width: calc(var(--per-line) * (var(--tile) + var(--gap)));
+}
+.bc-controls .bc-row:has(.bc-large) {
+  max-width: calc(var(--per-line) * (var(--large) + var(--gap)));
+}
+/* A screen narrower than a row of tiles */
+.bc-stacked .bc-card {
+  flex-direction: column;
+  width: 100%;
+}
+.bc-stacked .bc-controls {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+.bc-stacked .bc-controls > [data-control="motor"] {
+  align-self: center;
+}
+.bc-stacked .bc-row {
+  justify-content: center;
+  width: auto;
+}
+.bc-tile {
+  width: var(--tile);
+  height: var(--tile);
+  padding: 4px;
+  border: 4px solid #d5e2e8;
+  border-radius: 20px;
+  background: #fff;
+}
+.bc-tile.bc-large {
+  width: var(--large);
+  height: var(--large);
+}
+/* Lit is more than a colour: the tile also gets a thick frame and grows. */
+.bc-tile[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lit);
+  transform: scale(1.06);
+}
+/* The whole strip can be touched. The knob stays inside, --share is 0 at the left end. */
+.bc-slider {
+  --knob: max(64px, var(--tile) - 8px);
+  position: relative;
+  box-sizing: border-box;
+  width: calc(3 * var(--large) + 2 * var(--gap));
+  max-width: 100%;
+  height: calc(var(--knob) + 8px);
+  /* A finger here moves the knob, not the page. */
+  touch-action: none;
+  cursor: pointer;
+}
+.bc-track {
+  position: absolute;
+  inset: 12px 0;
+  background: var(--ink);
+  clip-path: polygon(0 62%, 100% 0, 100% 100%, 0 100%);
+}
+.bc-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #cfdfe6;
+  clip-path: polygon(
+    4px calc(62% + 3px),
+    calc(100% - 4px) 5px,
+    calc(100% - 4px) calc(100% - 4px),
+    4px calc(100% - 4px)
+  );
+}
+.bc-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Below the slider, each tile about where its value is on it. */
+.bricode .bc-row[data-control="motor-symbols"] {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  width: calc(3 * var(--large) + 2 * var(--gap));
+  max-width: 100%;
+}
+.bc-knob {
+  position: absolute;
+  top: 4px;
+  left: calc(var(--share) * (100% - var(--knob)));
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  padding: 8px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 3px 0 rgb(38 50 56 / 35%);
+  pointer-events: none;
+}
+.bc-held .bc-knob {
+  scale: 1.1;
+}
+.bc-slider input:focus-visible ~ .bc-knob {
+  outline: 4px solid #1e88e5;
+  outline-offset: 2px;
+}
+.bc-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.bc-params {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+/* Shows something and cannot be tapped: a hole in the card, not a button on it */
+.bc-display {
+  width: var(--large);
+  height: var(--large);
+  padding: 10px;
+  border-radius: 50%;
+  background: #dfe9ee;
+  box-shadow: inset 0 4px 6px rgb(38 50 56 / 22%);
+}
+.bc-row .bc-display {
+  width: var(--tile);
+  height: var(--tile);
+}
+.bc-offline > :not(.bc-notice) {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+.bc-notice {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 75%);
+  pointer-events: none;
+}
+.bc-notice .bc-picture {
+  width: 128px;
+  height: 128px;
+}
+
+.bc-tapped {
+  animation: bc-tap 0.25s ease-out;
+}
+.bc-flash {
+  animation: bc-flash 0.9s ease-out;
+}
+.bc-shake .bc-picture {
+  animation: bc-shake 0.4s ease-in-out;
+}
+@keyframes bc-tap {
+  40% {
+    scale: 0.88;
+  }
+}
+@keyframes bc-flash {
+  0%,
+  60% {
+    scale: 1.12;
+    background: var(--lit);
+    box-shadow: 0 0 0 5px var(--ink);
+  }
+}
+@keyframes bc-shake {
+  25% {
+    translate: -8px;
+  }
+  75% {
+    translate: 8px;
+  }
+}
+@keyframes bc-breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-tapped,
+  .bc-shake .bc-picture,
+  .bc-searching .bc-picture {
+    animation: none;
+  }
+}
+
+/* Level 1: the row above, the shelf with all tiles below */
+
+.bc-level1 {
+  --chain-tile: 96px;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr);
+  height: 100%;
+}
+.bc-level1 > .bc-lower {
+  grid-column: 1 / -1;
+}
+/* Beside the chain, so that the row holds nothing but the program. */
+.bc-places {
+  display: grid;
+  grid-template-columns: repeat(2, 64px);
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 10px 6px 8px 12px;
+}
+/* These two are not about one of the places. */
+.bc-places > .bc-record,
+.bc-places > .bc-clear {
+  width: 64px;
+  height: 64px;
+}
+@media (max-width: 640px) {
+  .bc-places {
+    grid-template-columns: 64px;
+  }
+}
+.bc-level1 .bc-place {
+  width: 64px;
+  height: 64px;
+  opacity: 0.55;
+}
+/* The device did not take it. */
+.bc-level1 .bc-place.bc-unsaved {
+  border: 4px dashed #ef6c00;
+}
+.bc-level1 .bc-place.bc-running {
+  outline: 5px solid #43a047;
+}
+.bc-chain[inert],
+.bc-shelf[inert] {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.3s;
+}
+.bc-level1 .bc-place.bc-filled,
+.bc-level1 .bc-place[aria-pressed="true"] {
+  opacity: 1;
+}
+.bc-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: safe center;
+  gap: 18px 14px;
+  overflow: hidden auto;
+  padding: 16px;
+}
+.bc-chain > * {
+  position: relative;
+  flex: none;
+  width: var(--chain-tile);
+  height: var(--chain-tile);
+}
+.bc-level1 .bc-tile {
+  position: relative;
+}
+/* A coupling to the tile before: this is one row, also over several lines */
+/* Recording what is done by hand */
+.bc-record {
+  border-color: #e53935;
+}
+.bc-chain.bc-recording {
+  background: rgb(229 57 53 / 14%);
+}
+.bc-record[aria-pressed="true"] .bc-picture {
+  animation: bc-breathe 0.8s ease-in-out infinite alternate;
+}
+.bc-shelf.bc-recording .bc-tile[data-step*='"op":"wait"'] {
+  opacity: 0.3;
+}
+/* A recorded speed or pause: tapping changes it to one of the usual ones. */
+.bc-exact::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #e53935;
+}
+.bc-chain > :not(.bc-start)::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: calc(100% + 4px);
+  width: 14px;
+  height: 10px;
+  background: #90a4ae;
+}
+.bc-gap::before {
+  right: 100%;
+}
+.bc-start {
+  border-color: #43a047;
+  background: #dcedc8;
+}
+.bc-repeat {
+  border-style: dashed;
+  border-color: #90a4ae;
+}
+.bc-repeat[data-count="1"] > .bc-picture {
+  opacity: 0.35;
+}
+.bc-clear {
+  border-color: #90a4ae;
+  background: #eceff1;
+}
+.bc-gap {
+  border: 4px dashed var(--ink);
+  border-radius: 20px;
+  background: rgb(255 202 40 / 40%);
+}
+/* Small pictures at the edge: how fast, how long, how often */
+.bc-values {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  display: flex;
+  gap: 2px;
+}
+/* A speed goes to the upper corner: the arrow of the motor is below. */
+.bc-tile:not(.bc-repeat) > .bc-values:has(> :only-child) {
+  top: -8px;
+  bottom: auto;
+}
+.bc-values .bc-picture {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+}
+.bc-values .bc-picture:not(:only-child) {
+  width: 36px;
+  height: 36px;
+}
+.bc-tile:has(> .bc-values) > .bc-picture {
+  width: 82%;
+  height: 82%;
+}
+.bc-tile:not(.bc-repeat):has(> .bc-values > :only-child) > .bc-picture {
+  margin-top: 18%;
+}
+/* Which device, if several have the same tile */
+.bc-who {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 42px;
+  height: 42px;
+  padding: 3px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #dfe9ee;
+}
+/* On the shelf the group already says it. */
+.bc-shelf .bc-who {
+  display: none;
+}
+.bc-who .bc-dots {
+  gap: 2px;
+  padding: 2px;
+  border-width: 2px;
+}
+.bc-who .bc-dots i {
+  width: 6px;
+  height: 6px;
+}
+.bc-many .bc-who,
+.bc-many .bc-values .bc-picture,
+.bc-tight .bc-values .bc-picture {
+  width: 36px;
+  height: 36px;
+}
+.bc-tile.bc-active {
+  border-color: var(--ink);
+  background: var(--lit);
+  transform: scale(1.1);
+  z-index: 1;
+}
+.bc-tile.bc-failed {
+  border-style: dashed;
+  border-color: #e53935;
+}
+.bc-lower {
+  position: relative;
+  max-height: 46dvh;
+  overflow: hidden auto;
+  border-top: 4px solid #b4c8d1;
+  background: #f6fafb;
+}
+.bc-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px;
+}
+.bc-shelf.bc-full {
+  opacity: 0.35;
+}
+.bc-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 14px 14px;
+  border-radius: 24px;
+  background: #dfe9ee;
+}
+.bc-shelf.bc-tight,
+.bc-tight .bc-group {
+  gap: 10px;
+}
+.bc-shelf.bc-tight {
+  padding: 10px;
+}
+.bc-tight .bc-group {
+  padding: 8px 10px;
+}
+.bc-owner {
+  width: 56px;
+  height: 56px;
+}
+.bc-bin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #dfe9ee;
+}
+.bc-bin .bc-picture {
+  width: 112px;
+  height: 112px;
+}
+.bc-bin.bc-open {
+  background: #ffcdd2;
+}
+.bc-bin.bc-open .bc-picture {
+  scale: 1.2;
+}
+/* The finger drags tiles; it does not scroll here. */
+.bricode .bc-level1 button {
+  touch-action: none;
+}
+.bc-tile.bc-ghost {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.9;
+  rotate: 4deg;
+  box-shadow: 0 10px 18px rgb(38 50 56 / 35%);
+}
+
+/* Driving by hand: the parts of the motor control become cells of the bar. The stop button stays
+   where it is on all levels. */
+
+.bc-bar:has(> .bc-drive) {
+  grid-template:
+    "lock-a more rev stop fwd speed lock-b" auto
+    / 64px minmax(0, 1fr) 88px 112px 88px minmax(0, 1fr) 64px;
+  column-gap: 6px;
+}
+.bc-bar:has(> .bc-drive) > .bc-lock {
+  grid-area: lock-a;
+  width: 64px;
+  height: 64px;
+}
+.bc-bar:has(> .bc-drive) > .bc-lock:last-child {
+  grid-area: lock-b;
+}
+.bc-bar:has(> .bc-drive) > .bc-stop {
+  grid-area: stop;
+}
+.bc-drive,
+.bc-drive > [data-control="motor"],
+.bc-drive [data-control="motor-direction"] {
+  display: contents;
+}
+.bc-drive .bc-tile {
+  width: 64px;
+  height: 64px;
+}
+.bc-drive .bc-tile.bc-large {
+  width: 88px;
+  height: 88px;
+}
+/* The big stop button does this better: it also ends the chain. */
+.bc-drive .bc-large:has([data-icon$="/motor-stop"]) {
+  display: none;
+}
+.bc-drive .bc-large:has([data-icon$="/motor-rev"]) {
+  grid-area: rev;
+}
+.bc-drive .bc-large:has([data-icon$="/motor-fwd"]) {
+  grid-area: fwd;
+}
+.bc-drive .bc-slider {
+  --knob: 68px;
+  grid-area: speed;
+  justify-self: start;
+  /* Leaves room for the button to driving by hand, where the slider is bigger. */
+  width: min(100% - 70px, 260px);
+  height: 76px;
+}
+.bricode .bc-drive .bc-row[data-control="sound"] {
+  grid-area: more;
+  justify-self: end;
+  width: auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.bc-bar:has(> .bc-drive) > .bc-swap {
+  grid-area: speed;
+  margin-right: 0;
+}
+.bc-drive .bc-which {
+  grid-area: more;
+  justify-self: start;
+  border-radius: 50%;
+}
+.bc-drive.bc-away > [data-control="motor"] > *,
+.bc-drive.bc-away .bc-row > * {
+  opacity: 0.3;
+  filter: grayscale(0.7);
+}
+/* Not enough room beside the button: speed goes above it. */
+@media (max-width: 1000px) {
+  .bc-bar:has(> .bc-drive) {
+    grid-template:
+      "more more more more speed speed speed" auto
+      "lock-a . rev stop fwd swap lock-b" auto
+      / 64px minmax(0, 1fr) 88px 112px 88px minmax(0, 1fr) 64px;
+    row-gap: 6px;
+  }
+  .bc-bar:has(> .bc-drive) > .bc-swap {
+    grid-area: swap;
+  }
+  .bc-drive .bc-slider {
+    justify-self: center;
+    width: min(100%, 260px);
+  }
+  .bc-drive .bc-which {
+    margin-left: 12px;
+  }
+}
+
+/* Parent area */
+
+.bc-parent {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  padding: 16px 32px 32px;
+  background: #fff;
+}
+.bc-parent > * {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.bc-parent header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.bc-parent h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.bc-parent h2 {
+  margin: 24px 0 8px;
+  font-size: 20px;
+}
+.bc-parent p {
+  margin: 8px 0;
+}
+.bc-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bc-button,
+.bc-level {
+  min-width: 96px;
+  min-height: 64px;
+  padding: 8px 20px;
+  border: 3px solid #b0bec5;
+  border-radius: 14px;
+  background: #fff;
+}
+.bc-level {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 180px;
+  padding: 12px;
+}
+.bc-level > .bc-picture {
+  width: 80px;
+  height: 80px;
+}
+.bc-button:disabled {
+  cursor: default;
+  color: #90a4ae;
+  background: #eceff1;
+}
+.bc-speed {
+  display: grid;
+  grid-template-columns: 56px minmax(72px, 1fr) 72px 80px 72px auto;
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  margin-block: 12px;
+}
+.bc-speed .bc-picture {
+  width: 56px;
+  height: 56px;
+}
+.bc-speed .bc-button {
+  min-width: 72px;
+}
+@media (max-width: 640px) {
+  .bc-parent h1 {
+    font-size: 22px;
+  }
+  .bc-speed {
+    grid-template-columns: 72px 1fr auto;
+  }
+  .bc-speed .bc-button:last-child {
+    grid-area: 1 / 3;
+  }
+}
+.bc-speed output {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+.bc-level:disabled {
+  cursor: default;
+  color: #546e7a;
+  background: #eceff1;
+}
+.bc-level:disabled > .bc-picture:first-child {
+  opacity: 0.45;
+}
+.bc-level > .bc-picture:last-child {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+}
+.bc-parent [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lit);
+}

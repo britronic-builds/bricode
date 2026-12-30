@@ -1,0 +1,44 @@
+{
+  "description": "An expected parameter outside its range.",
+  "kind": "vector",
+  "document": {
+    "v": 1,
+    "description": "An expected parameter outside its range.",
+    "manifest": "train",
+    "program": {
+      "v": 1,
+      "level": 1,
+      "rules": [
+        {
+          "when": { "type": "start" },
+          "do": [
+            {
+              "op": "act",
+              "dev": "gate1",
+              "name": "signal",
+              "args": { "color": "red", "time": "short" }
+            }
+          ]
+        }
+      ]
+    },
+    "until": 0,
+    "expect": {
+      "actions": [
+        {
+          "at": 0,
+          "op": "act",
+          "dev": "gate1",
+          "name": "signal",
+          "args": { "color": "red", "time": 0 }
+        }
+      ],
+      "run": [{ "at": 0, "state": "stopped", "rules": [] }]
+    }
+  },
+  "expect": {
+    "by": "rule",
+    "code": "bad-vector",
+    "message": "impossible action {\"at\":0,\"op\":\"act\",\"dev\":\"gate1\",\"name\":\"signal\",\"args\":{\"color\":\"red\",\"time\":0}}: parameter time: 0 is not between 0.1 and 3600"
+  }
+}

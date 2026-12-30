@@ -1,0 +1,254 @@
+{
+  "description": "One complete session: connect, try out a tile, store and run a program, change settings.",
+  "messages": [
+    {
+      "from": "device",
+      "message": {
+        "t": "hello",
+        "v": 1,
+        "engine": "0.1.0",
+        "limits": { "bytes": 16384, "rules": 16, "steps": 256, "depth": 8, "variables": 32 }
+      }
+    },
+    {
+      "from": "device",
+      "message": {
+        "t": "manifest",
+        "manifest": {
+          "v": 1,
+          "project": { "id": "toy-railway", "name": "Toy railway", "iconset": "example-train" },
+          "maxLevel": 3,
+          "devices": [
+            {
+              "role": "train1",
+              "name": "Red train",
+              "icon": "train-red",
+              "online": true,
+              "caps": {
+                "motor": { "reverse": true, "speeds": { "slow": 30, "medium": 60, "fast": 90 } },
+                "sound": {
+                  "sounds": [
+                    { "name": "horn", "icon": "sound-horn" },
+                    { "name": "bell", "icon": "sound-bell" }
+                  ]
+                }
+              }
+            },
+            {
+              "role": "lamp1",
+              "name": "Signal",
+              "icon": "signal",
+              "online": true,
+              "caps": { "rgb": { "colors": ["red", "yellow", "green", "blue", "white", "off"] } }
+            },
+            {
+              "role": "sensor1",
+              "name": "Track sensor",
+              "icon": "eye",
+              "online": true,
+              "caps": {
+                "color-sensor": { "colors": ["red", "yellow", "green", "blue"] },
+                "distance-sensor": {
+                  "values": { "distance": { "unit": "cm", "min": 0, "max": 10 } },
+                  "near": 4,
+                  "far": 6
+                }
+              }
+            },
+            {
+              "role": "gate1",
+              "name": "Gate",
+              "icon": "gate",
+              "online": true,
+              "caps": {
+                "position": {
+                  "positions": { "open": 90, "closed": 0 },
+                  "min": 0,
+                  "max": 180,
+                  "safe": "open"
+                },
+                "custom": {
+                  "actions": [
+                    { "name": "blink", "icon": "gate-blink" },
+                    {
+                      "name": "signal",
+                      "icon": "gate-signal",
+                      "level": 1,
+                      "params": [
+                        { "name": "color", "type": "color", "colors": ["red", "white"] },
+                        { "name": "time", "type": "time" }
+                      ]
+                    }
+                  ],
+                  "events": [{ "name": "passed", "icon": "gate-passed" }]
+                }
+              }
+            }
+          ],
+          "durations": { "short": 1, "medium": 3, "long": 5 }
+        }
+      }
+    },
+    { "from": "device", "message": { "t": "programs", "programs": [] } },
+    { "from": "device", "message": { "t": "run", "state": "stopped", "rules": [], "failed": [] } },
+    {
+      "from": "editor",
+      "message": { "t": "do", "op": "motor.run", "dev": "train1", "speed": "slow" }
+    },
+    { "from": "device", "message": { "t": "state", "dev": "train1", "key": "motor", "value": 30 } },
+    {
+      "from": "device",
+      "message": { "t": "state", "dev": "sensor1", "key": "color", "value": "red" }
+    },
+    {
+      "from": "device",
+      "message": { "t": "state", "dev": "sensor1", "key": "distance", "value": 7.5 }
+    },
+    {
+      "from": "device",
+      "message": { "t": "state", "dev": "gate1", "key": "online", "value": false }
+    },
+    {
+      "from": "editor",
+      "message": { "t": "do", "id": 1, "op": "position.set", "dev": "gate1", "pos": "closed" }
+    },
+    {
+      "from": "device",
+      "message": { "t": "error", "id": 1, "code": "failed", "msg": "gate1 did not answer" }
+    },
+    { "from": "editor", "message": { "t": "stop" } },
+    { "from": "device", "message": { "t": "state", "dev": "train1", "key": "motor", "value": 0 } },
+    {
+      "from": "editor",
+      "message": {
+        "t": "program.put",
+        "id": 2,
+        "data": {
+          "v": 1,
+          "name": "Short trip",
+          "level": 1,
+          "rules": [
+            {
+              "when": { "type": "start" },
+              "do": [
+                { "op": "motor.run", "dev": "train1", "speed": "slow" },
+                { "op": "wait", "time": "short" },
+                { "op": "motor.stop", "dev": "train1" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    { "from": "device", "message": { "t": "ok", "id": 2, "program": "p1" } },
+    {
+      "from": "device",
+      "message": {
+        "t": "programs",
+        "programs": [{ "program": "p1", "name": "Short trip", "level": 1 }]
+      }
+    },
+    { "from": "editor", "message": { "t": "program.list", "id": 3 } },
+    {
+      "from": "device",
+      "message": {
+        "t": "programs",
+        "id": 3,
+        "programs": [{ "program": "p1", "name": "Short trip", "level": 1 }]
+      }
+    },
+    { "from": "editor", "message": { "t": "program.get", "id": 4, "program": "p1" } },
+    {
+      "from": "device",
+      "message": {
+        "t": "program",
+        "id": 4,
+        "program": "p1",
+        "data": {
+          "v": 1,
+          "name": "Short trip",
+          "level": 1,
+          "rules": [
+            {
+              "when": { "type": "start" },
+              "do": [
+                { "op": "motor.run", "dev": "train1", "speed": "slow" },
+                { "op": "wait", "time": "short" },
+                { "op": "motor.stop", "dev": "train1" }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    { "from": "editor", "message": { "t": "program.run", "id": 5, "program": "p1" } },
+    { "from": "device", "message": { "t": "ok", "id": 5 } },
+    {
+      "from": "device",
+      "message": {
+        "t": "run",
+        "state": "running",
+        "program": "p1",
+        "rules": [{ "rule": 0, "path": [1] }],
+        "failed": []
+      }
+    },
+    { "from": "editor", "message": { "t": "program.stop", "id": 6 } },
+    { "from": "device", "message": { "t": "ok", "id": 6 } },
+    { "from": "device", "message": { "t": "run", "state": "stopped", "rules": [], "failed": [] } },
+    {
+      "from": "editor",
+      "message": {
+        "t": "program.run",
+        "id": 7,
+        "data": {
+          "v": 1,
+          "level": 1,
+          "rules": [
+            {
+              "when": { "type": "start" },
+              "do": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+            }
+          ]
+        }
+      }
+    },
+    { "from": "device", "message": { "t": "ok", "id": 7 } },
+    { "from": "editor", "message": { "t": "settings.get", "id": 8 } },
+    {
+      "from": "device",
+      "message": {
+        "t": "settings",
+        "id": 8,
+        "settings": {
+          "level": 1,
+          "lang": "de",
+          "durations": { "short": 1, "medium": 3, "long": 5 },
+          "devices": {
+            "train1": { "speeds": { "slow": 30, "medium": 60, "fast": 90 } },
+            "gate1": { "positions": { "open": 90, "closed": 0 } },
+            "sensor1": { "near": 4, "far": 6 }
+          }
+        }
+      }
+    },
+    {
+      "from": "editor",
+      "message": {
+        "t": "settings.set",
+        "id": 9,
+        "settings": {
+          "devices": { "train1": { "speeds": { "slow": 25, "medium": 50, "fast": 80 } } }
+        }
+      }
+    },
+    { "from": "device", "message": { "t": "ok", "id": 9 } },
+    { "from": "editor", "message": { "t": "program.delete", "id": 10, "program": "p9" } },
+    {
+      "from": "device",
+      "message": { "t": "error", "id": 10, "code": "not-found", "msg": "no program p9" }
+    },
+    { "from": "editor", "message": { "t": "x.toy-railway.pair", "id": 11, "role": "train1" } },
+    { "from": "device", "message": { "t": "ok", "id": 11 } }
+  ]
+}

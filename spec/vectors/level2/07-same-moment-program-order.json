@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "description": "Waits that end at the same moment go on in program order; the last writer owns the actuator.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": "short" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" }
+        ]
+      },
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": "short" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "blue" }
+        ]
+      }
+    ]
+  },
+  "until": 1000,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 1000, "op": "rgb.set", "dev": "lamp1", "color": "blue" }
+    ],
+    "run": [{ "at": 1000, "state": "stopped", "rules": [] }]
+  }
+}

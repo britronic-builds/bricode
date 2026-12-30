@@ -1,0 +1,172 @@
+{
+  "v": 1,
+  "description": "The minimum time counts within one run of a rule: another rule and a new start of the same rule act at once, and so does a step after `wait.until`.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow"
+          },
+          {
+            "op": "wait.until",
+            "until": {
+              "type": "color",
+              "dev": "sensor1",
+              "color": "blue"
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow",
+            "dir": "rev"
+          }
+        ]
+      },
+      {
+        "when": {
+          "type": "color",
+          "dev": "sensor1",
+          "color": "red"
+        },
+        "do": [
+          {
+            "op": "motor.stop",
+            "dev": "train1"
+          }
+        ]
+      },
+      {
+        "when": {
+          "type": "color",
+          "dev": "sensor1",
+          "color": "green"
+        },
+        "do": [
+          {
+            "op": "rgb.set",
+            "dev": "lamp1",
+            "color": "red"
+          },
+          {
+            "op": "rgb.set",
+            "dev": "lamp1",
+            "color": "green"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 100,
+      "type": "color",
+      "dev": "sensor1",
+      "color": "red"
+    },
+    {
+      "at": 200,
+      "type": "color",
+      "dev": "sensor1",
+      "color": "green"
+    },
+    {
+      "at": 300,
+      "type": "color",
+      "dev": "sensor1",
+      "color": "none"
+    },
+    {
+      "at": 400,
+      "type": "color",
+      "dev": "sensor1",
+      "color": "green"
+    },
+    {
+      "at": 950,
+      "type": "color",
+      "dev": "sensor1",
+      "color": "blue"
+    }
+  ],
+  "until": 950,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 30
+      },
+      {
+        "at": 100,
+        "op": "motor.stop",
+        "dev": "train1"
+      },
+      {
+        "at": 200,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "red"
+      },
+      {
+        "at": 400,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "red"
+      },
+      {
+        "at": 900,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "green"
+      },
+      {
+        "at": 950,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -30
+      }
+    ],
+    "run": [
+      {
+        "at": 100,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [1]
+          }
+        ]
+      },
+      {
+        "at": 200,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [1]
+          },
+          {
+            "rule": 2,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 950,
+        "state": "running",
+        "rules": []
+      }
+    ]
+  }
+}

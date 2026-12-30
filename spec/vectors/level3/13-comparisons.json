@@ -1,0 +1,245 @@
+{
+  "v": 1,
+  "description": "Comparisons and logic give 1 or 0; every number except 0 counts as true.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "var.set",
+            "name": "n",
+            "value": 5
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "gt",
+                "a": {
+                  "var": "n"
+                },
+                "b": 4
+              },
+              "b": 10
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "ge",
+                "a": {
+                  "var": "n"
+                },
+                "b": 5
+              },
+              "b": 11
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "le",
+                "a": {
+                  "var": "n"
+                },
+                "b": 5
+              },
+              "b": 12
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "ne",
+                "a": {
+                  "var": "n"
+                },
+                "b": 5
+              },
+              "b": 13
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "lt",
+                "a": {
+                  "var": "n"
+                },
+                "b": 5
+              },
+              "b": 14
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "eq",
+                "a": {
+                  "var": "n"
+                },
+                "b": 5
+              },
+              "b": 15
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "and",
+                "a": {
+                  "var": "n"
+                },
+                "b": {
+                  "fn": "not",
+                  "a": 0
+                }
+              },
+              "b": 20
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "and",
+                "a": {
+                  "var": "n"
+                },
+                "b": 0
+              },
+              "b": 21
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "or",
+                "a": 0,
+                "b": -1
+              },
+              "b": 22
+            }
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": {
+              "fn": "mul",
+              "a": {
+                "fn": "not",
+                "a": {
+                  "var": "n"
+                }
+              },
+              "b": 23
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "until": 4500,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 10
+      },
+      {
+        "at": 500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 11
+      },
+      {
+        "at": 1000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 12
+      },
+      {
+        "at": 1500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 0
+      },
+      {
+        "at": 2000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 0
+      },
+      {
+        "at": 2500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 15
+      },
+      {
+        "at": 3000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 20
+      },
+      {
+        "at": 3500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 0
+      },
+      {
+        "at": 4000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 22
+      },
+      {
+        "at": 4500,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 0
+      }
+    ],
+    "run": [
+      {
+        "at": 4500,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

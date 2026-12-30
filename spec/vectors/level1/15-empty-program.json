@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "description": "A program without rules is valid and ends at once.",
+  "manifest": "train",
+  "program": { "v": 1, "level": 1, "rules": [] },
+  "until": 100,
+  "expect": { "actions": [], "run": [{ "at": 0, "state": "stopped", "rules": [] }] }
+}

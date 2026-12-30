@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "description": "A failed action is reported, the rule goes on; the report disappears when an action on the device succeeds.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.run", "dev": "train1", "speed": "fast" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.stop", "dev": "train1" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "fail", "dev": "train1", "fail": true },
+    { "at": 1500, "type": "fail", "dev": "train1", "fail": false }
+  ],
+  "until": 2000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30, "ok": false },
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 1000, "op": "motor.run", "dev": "train1", "speed": 90, "ok": false },
+      { "at": 2000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [{ "rule": 0, "path": [2] }],
+        "failed": [{ "dev": "train1", "rule": 0, "path": [0] }]
+      },
+      {
+        "at": 1000,
+        "state": "running",
+        "rules": [{ "rule": 0, "path": [4] }],
+        "failed": [{ "dev": "train1", "rule": 0, "path": [3] }]
+      },
+      { "at": 2000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

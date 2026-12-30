@@ -1,0 +1,7 @@
+{
+  "description": "The text ends too early.",
+  "kind": "program",
+  "manifest": "train",
+  "text": "{\"v\":1,\"rules\":[",
+  "expect": { "by": "schema", "code": "bad-json", "message": "not valid JSON", "at": {} }
+}

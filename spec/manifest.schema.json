@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bricode.invalid/v1/manifest.schema.json",
+  "title": "bricode device manifest",
+  "description": "Self-description of a device. See docs/device-manifest.md. Unknown extra fields and capabilities are allowed and ignored.",
+  "type": "object",
+  "required": ["v", "project", "maxLevel", "devices"],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "project": {
+      "description": "The embedding project.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "program.schema.json#/$defs/label"
+        },
+        "iconset": {
+          "$ref": "#/$defs/icon"
+        }
+      },
+      "required": ["id"]
+    },
+    "maxLevel": {
+      "description": "Highest level the device can execute.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "devices": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/device"
+      }
+    },
+    "durations": {
+      "description": "Seconds per symbol. Default: 1, 3, 5.",
+      "type": "object",
+      "properties": {
+        "short": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        },
+        "medium": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        },
+        "long": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        }
+      },
+      "required": ["short", "medium", "long"]
+    }
+  },
+  "$defs": {
+    "icon": {
+      "description": "Name of a picture in the project's icon set or the base set.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+    },
+    "device": {
+      "description": "One device.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "program.schema.json#/$defs/label"
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
+        },
+        "online": {
+          "description": "Whether the device can be reached now. Default: true.",
+          "type": "boolean"
+        },
+        "caps": {
+          "description": "Capabilities. At least one; unknown ones are ignored.",
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "motor": {
+              "$ref": "#/$defs/motor"
+            },
+            "light": {
+              "$ref": "#/$defs/light"
+            },
+            "rgb": {
+              "$ref": "#/$defs/rgb"
+            },
+            "sound": {
+              "$ref": "#/$defs/sound"
+            },
+            "position": {
+              "$ref": "#/$defs/position"
+            },
+            "color-sensor": {
+              "$ref": "#/$defs/colorSensor"
+            },
+            "distance-sensor": {
+              "$ref": "#/$defs/distanceSensor"
+            },
+            "buttons": {
+              "$ref": "#/$defs/buttons"
+            },
+            "custom": {
+              "$ref": "#/$defs/custom"
+            }
+          }
+        }
+      },
+      "required": ["role", "caps"]
+    },
+    "speeds": {
+      "description": "Percent per symbol. Default: 30, 60, 90.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "slow": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "medium": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fast": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "propertyNames": {
+        "enum": ["slow", "medium", "fast"]
+      }
+    },
+    "motor": {
+      "description": "Something that turns or drives.",
+      "type": "object",
+      "properties": {
+        "reverse": {
+          "description": "Whether it can run backwards. Default: false.",
+          "type": "boolean"
+        },
+        "speeds": {
+          "$ref": "#/$defs/speeds"
+        },
+        "max": {
+          "description": "Upper limit in percent, higher speeds are reduced to it. Default: 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
+        }
+      },
+      "required": []
+    },
+    "light": {
+      "description": "A light with one colour.",
+      "type": "object",
+      "properties": {
+        "levels": {
+          "description": "Percent per symbol. Default: 0, 30, 100.",
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "off": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "dim": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "bright": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "propertyNames": {
+            "enum": ["off", "dim", "bright"]
+          }
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
+        }
+      },
+      "required": []
+    },
+    "rgb": {
+      "description": "A light with several colours.",
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "program.schema.json#/$defs/id"
+              }
+            ],
+            "not": {
+              "const": "none"
+            }
+          }
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
+        }
+      },
+      "required": ["colors"]
+    },
+    "sound": {
+      "description": "Plays sounds.",
+      "type": "object",
+      "properties": {
+        "sounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One sound.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "program.schema.json#/$defs/id"
+              },
+              "icon": {
+                "$ref": "#/$defs/icon"
+              }
+            },
+            "required": ["name"]
+          }
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
+        }
+      },
+      "required": ["sounds"]
+    },
+    "position": {
+      "description": "Moves to a position.",
+      "type": "object",
+      "properties": {
+        "positions": {
+          "description": "Position name to value; each value lies between `min` and `max`.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "program.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        },
+        "safe": {
+          "description": "Position to take on stop. Without it the actuator stays where it is.",
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "hold": {
+          "$ref": "#/$defs/hold"
+        }
+      },
+      "required": ["positions", "min", "max"]
+    },
+    "colorSensor": {
+      "description": "Recognises colours.",
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "program.schema.json#/$defs/id"
+              }
+            ],
+            "not": {
+              "enum": ["none", "off"]
+            }
+          }
+        }
+      },
+      "required": ["colors"]
+    },
+    "distanceSensor": {
+      "description": "Measures a distance.",
+      "type": "object",
+      "properties": {
+        "values": {
+          "description": "Readings by name; `distance` is required.",
+          "type": "object",
+          "required": ["distance"],
+          "propertyNames": {
+            "$ref": "program.schema.json#/$defs/id",
+            "not": {
+              "enum": ["online", "motor", "light", "rgb", "position", "color", "button"]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        },
+        "near": {
+          "description": "`near` when `distance` is at most this value, in its unit.",
+          "type": "number"
+        },
+        "far": {
+          "description": "`far` when `distance` is above this value. Default: same as `near`.",
+          "type": "number"
+        }
+      },
+      "required": ["values", "near"]
+    },
+    "value": {
+      "description": "A reading with unit and range.",
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": ["unit", "min", "max"]
+    },
+    "buttons": {
+      "description": "Buttons.",
+      "type": "object",
+      "properties": {
+        "buttons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "One button.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "program.schema.json#/$defs/id"
+              },
+              "icon": {
+                "$ref": "#/$defs/icon"
+              }
+            },
+            "required": ["name"]
+          }
+        }
+      },
+      "required": ["buttons"]
+    },
+    "custom": {
+      "description": "Actions and events of the project.",
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "description": "One custom action.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "program.schema.json#/$defs/id"
+              },
+              "icon": {
+                "$ref": "#/$defs/icon"
+              },
+              "level": {
+                "description": "Lowest level that shows it. Default: 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "until": {
+                "description": "Event of the same device that ends the action. A program waits for it; without it the action takes no time.",
+                "$ref": "program.schema.json#/$defs/id"
+              },
+              "changes": {
+                "description": "Capability whose state the action changes, so that it takes turns with the commands of that capability. Default: a property of its own, shared by all actions of the device without this field.",
+                "enum": ["motor", "light", "rgb", "sound", "position"]
+              },
+              "hold": {
+                "$ref": "#/$defs/hold"
+              },
+              "params": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "$ref": "#/$defs/param"
+                }
+              }
+            },
+            "required": ["name"]
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "description": "One custom event.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "program.schema.json#/$defs/id"
+              },
+              "icon": {
+                "$ref": "#/$defs/icon"
+              },
+              "level": {
+                "description": "Lowest level that shows it. Default: 2.",
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 3
+              }
+            },
+            "required": ["name"]
+          }
+        }
+      },
+      "required": []
+    },
+    "param": {
+      "description": "Parameter of a custom action; always one of the kinds the editor already has a picker for.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/paramSpeed"
+        },
+        {
+          "$ref": "#/$defs/paramTime"
+        },
+        {
+          "$ref": "#/$defs/paramColor"
+        },
+        {
+          "$ref": "#/$defs/paramPosition"
+        },
+        {
+          "$ref": "#/$defs/paramCount"
+        }
+      ]
+    },
+    "paramSpeed": {
+      "description": "A speed.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "speed"
+        },
+        "speeds": {
+          "$ref": "#/$defs/speeds"
+        },
+        "reverse": {
+          "description": "Whether negative values are allowed. Default: false.",
+          "type": "boolean"
+        }
+      },
+      "required": ["name", "type"]
+    },
+    "paramTime": {
+      "description": "A duration; symbols come from `durations`.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "time"
+        }
+      },
+      "required": ["name", "type"]
+    },
+    "paramColor": {
+      "description": "A colour.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "color"
+        },
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "program.schema.json#/$defs/id"
+              }
+            ],
+            "not": {
+              "const": "none"
+            }
+          }
+        }
+      },
+      "required": ["name", "type", "colors"]
+    },
+    "paramPosition": {
+      "description": "A position.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "position"
+        },
+        "positions": {
+          "description": "Position name to value; each value lies between `min` and `max`.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "program.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "min": {
+          "type": "integer"
+        },
+        "max": {
+          "type": "integer"
+        }
+      },
+      "required": ["name", "type", "positions", "min", "max"]
+    },
+    "paramCount": {
+      "description": "A number from 1 to 99.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "type": {
+          "const": "count"
+        }
+      },
+      "required": ["name", "type"]
+    },
+    "hold": {
+      "description": "Seconds a command stays at least before the next one of the same rule for the same property replaces it. 0: no minimum. Default: 0.5.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "description": "Nine nested expressions.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "var.set",
+            "name": "n",
+            "value": {
+              "fn": "not",
+              "a": {
+                "fn": "not",
+                "a": {
+                  "fn": "not",
+                  "a": {
+                    "fn": "not",
+                    "a": {
+                      "fn": "not",
+                      "a": {
+                        "fn": "not",
+                        "a": { "fn": "not", "a": { "fn": "not", "a": { "fn": "not", "a": 1 } } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "too-deep",
+    "message": "expression is nested deeper than 8",
+    "at": { "rule": 0, "path": [0], "field": "value" }
+  }
+}

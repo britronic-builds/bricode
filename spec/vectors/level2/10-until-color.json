@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "description": "wait.until waits for the next time the colour appears; a colour already seen does not count.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait.until", "until": { "type": "color", "dev": "sensor1", "color": "green" } },
+          { "op": "motor.stop", "dev": "train1" }
+        ]
+      }
+    ]
+  },
+  "before": [{ "type": "color", "dev": "sensor1", "color": "green" }],
+  "events": [
+    { "at": 500, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 2000, "type": "color", "dev": "sensor1", "color": "green" }
+  ],
+  "until": 2000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 2000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 500, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 2000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

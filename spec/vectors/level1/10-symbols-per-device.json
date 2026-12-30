@@ -1,0 +1,126 @@
+{
+  "v": 1,
+  "description": "The same symbol means a different speed on each device; without speeds in the manifest: 30, 60, 90.",
+  "manifest": {
+    "v": 1,
+    "project": {
+      "id": "two-motors"
+    },
+    "maxLevel": 3,
+    "devices": [
+      {
+        "role": "mouse1",
+        "caps": {
+          "motor": {
+            "speeds": {
+              "slow": 40,
+              "fast": 100
+            },
+            "max": 70,
+            "reverse": true
+          }
+        }
+      },
+      {
+        "role": "snail1",
+        "caps": {
+          "motor": {
+            "speeds": {
+              "slow": 5,
+              "fast": 10
+            },
+            "reverse": true
+          }
+        }
+      },
+      {
+        "role": "plain1",
+        "caps": {
+          "motor": {
+            "hold": 0
+          }
+        }
+      }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "mouse1",
+            "speed": "slow"
+          },
+          {
+            "op": "motor.run",
+            "dev": "snail1",
+            "speed": "slow"
+          },
+          {
+            "op": "motor.run",
+            "dev": "plain1",
+            "speed": "slow"
+          },
+          {
+            "op": "motor.run",
+            "dev": "plain1",
+            "speed": "medium"
+          },
+          {
+            "op": "motor.run",
+            "dev": "plain1",
+            "speed": "fast"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 100,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "mouse1",
+        "speed": 40
+      },
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "snail1",
+        "speed": 5
+      },
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "plain1",
+        "speed": 30
+      },
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "plain1",
+        "speed": 60
+      },
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "plain1",
+        "speed": 90
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

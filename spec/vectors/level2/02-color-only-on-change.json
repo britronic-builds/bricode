@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "description": "A colour that is reported again does not trigger; after another colour or none it does.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "do": [{ "op": "sound.play", "dev": "train1", "sound": "horn" }]
+      }
+    ]
+  },
+  "events": [
+    { "at": 100, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 200, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 300, "type": "color", "dev": "sensor1", "color": "none" },
+    { "at": 400, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 500, "type": "color", "dev": "sensor1", "color": "blue" },
+    { "at": 600, "type": "color", "dev": "sensor1", "color": "red" }
+  ],
+  "until": 700,
+  "expect": {
+    "actions": [
+      { "at": 100, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 400, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 600, "op": "sound.play", "dev": "train1", "sound": "horn" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 700, "state": "running", "rules": [] }
+    ]
+  }
+}

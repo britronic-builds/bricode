@@ -1,0 +1,12 @@
+{
+  "description": "The same holds for parameters of custom actions.",
+  "kind": "api",
+  "document": {
+    "t": "do",
+    "op": "act",
+    "dev": "gate1",
+    "name": "signal",
+    "args": { "color": "red", "time": { "var": "n" } }
+  },
+  "expect": { "by": "schema", "code": "bad-message", "message": "/args/time must be string,number" }
+}

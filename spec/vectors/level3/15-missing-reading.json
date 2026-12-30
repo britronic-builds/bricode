@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "description": "Before the first reading a value is its maximum from the manifest.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "belt1",
+            "speed": { "fn": "div", "a": { "val": "distance" }, "b": 10 }
+          },
+          { "op": "wait", "time": "short" },
+          {
+            "op": "motor.run",
+            "dev": "belt1",
+            "speed": { "fn": "div", "a": { "val": "distance" }, "b": 10 }
+          }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 100, "type": "value", "dev": "eye1", "key": "distance", "value": 250 }],
+  "until": 500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 40 },
+      { "at": 500, "op": "motor.run", "dev": "belt1", "speed": 25 }
+    ],
+    "run": [{ "at": 500, "state": "stopped", "rules": [] }]
+  }
+}

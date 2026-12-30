@@ -1,0 +1,26 @@
+{
+  "description": "The expected colour is not offered by the light.",
+  "kind": "vector",
+  "document": {
+    "v": 1,
+    "description": "The expected colour is not offered by the light.",
+    "manifest": "train",
+    "program": {
+      "v": 1,
+      "level": 1,
+      "rules": [
+        { "when": { "type": "start" }, "do": [{ "op": "rgb.set", "dev": "lamp1", "color": "red" }] }
+      ]
+    },
+    "until": 0,
+    "expect": {
+      "actions": [{ "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "pink" }],
+      "run": [{ "at": 0, "state": "stopped", "rules": [] }]
+    }
+  },
+  "expect": {
+    "by": "rule",
+    "code": "bad-vector",
+    "message": "impossible action {\"at\":0,\"op\":\"rgb.set\",\"dev\":\"lamp1\",\"color\":\"pink\"}: \"pink\" is not one of: red, yellow, green, blue, white, off"
+  }
+}

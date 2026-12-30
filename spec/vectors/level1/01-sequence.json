@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "description": "Steps run one after the other; only wait takes time.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.stop", "dev": "train1" }
+        ]
+      }
+    ]
+  },
+  "until": 1500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 990, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 1000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

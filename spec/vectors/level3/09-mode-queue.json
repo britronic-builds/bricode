@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "description": "mode queue: triggers while the rule runs are made up for one after the other.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "event", "dev": "gate1", "name": "passed" },
+        "mode": "queue",
+        "do": [
+          { "op": "sound.play", "dev": "train1", "sound": "bell" },
+          { "op": "wait", "time": "short" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 100, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 200, "type": "event", "dev": "gate1", "name": "passed" }
+  ],
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 1000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 2000, "op": "sound.play", "dev": "train1", "sound": "bell" }
+    ],
+    "run": [
+      { "at": 200, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 3000, "state": "running", "rules": [] }
+    ]
+  }
+}

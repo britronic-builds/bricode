@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "description": "dir rev makes the speed negative; max limits it in both directions.",
+  "manifest": {
+    "v": 1,
+    "project": { "id": "two-motors" },
+    "maxLevel": 3,
+    "devices": [
+      {
+        "role": "mouse1",
+        "caps": { "motor": { "speeds": { "slow": 40, "fast": 100 }, "max": 70, "reverse": true } }
+      },
+      {
+        "role": "snail1",
+        "caps": { "motor": { "speeds": { "slow": 5, "fast": 10 }, "reverse": true } }
+      },
+      { "role": "plain1", "caps": { "motor": {} } }
+    ]
+  },
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "mouse1", "speed": "fast" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.run", "dev": "mouse1", "speed": "fast", "dir": "rev" },
+          { "op": "wait", "time": "short" },
+          { "op": "motor.run", "dev": "mouse1", "speed": "slow", "dir": "rev" },
+          { "op": "motor.run", "dev": "snail1", "speed": "slow", "dir": "fwd" }
+        ]
+      }
+    ]
+  },
+  "until": 2000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "mouse1", "speed": 70 },
+      { "at": 1000, "op": "motor.run", "dev": "mouse1", "speed": -70 },
+      { "at": 2000, "op": "motor.run", "dev": "mouse1", "speed": -40 },
+      { "at": 2000, "op": "motor.run", "dev": "snail1", "speed": 5 }
+    ],
+    "run": [{ "at": 2000, "state": "stopped", "rules": [] }]
+  }
+}

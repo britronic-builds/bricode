@@ -1,0 +1,15 @@
+{
+  "description": "dev is missing and no device has the capability.",
+  "kind": "program",
+  "manifest": "lights",
+  "document": {
+    "v": 1,
+    "rules": [{ "when": { "type": "start" }, "do": [{ "op": "motor.stop" }] }]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "missing-capability",
+    "message": "no device has motor",
+    "at": { "rule": 0, "path": [0] }
+  }
+}

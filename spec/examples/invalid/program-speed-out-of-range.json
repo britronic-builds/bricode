@@ -1,0 +1,17 @@
+{
+  "description": "More than 100 percent.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "motor.run", "dev": "train1", "speed": 150 }] }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "out-of-range",
+    "message": "speed must be between -100 and 100, got 150",
+    "at": { "rule": 0, "path": [0], "field": "speed" }
+  }
+}

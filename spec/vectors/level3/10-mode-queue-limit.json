@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "description": "At most 8 triggers wait in the queue; further ones are dropped.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "event", "dev": "gate1", "name": "passed" },
+        "mode": "queue",
+        "do": [
+          { "op": "sound.play", "dev": "train1", "sound": "bell" },
+          { "op": "wait", "time": 0.1 }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" },
+    { "at": 0, "type": "event", "dev": "gate1", "name": "passed" }
+  ],
+  "until": 1500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 100, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 200, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 300, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 400, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 500, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 600, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 700, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 800, "op": "sound.play", "dev": "train1", "sound": "bell" }
+    ],
+    "run": [
+      { "at": 800, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 900, "state": "running", "rules": [] },
+      { "at": 1500, "state": "running", "rules": [] }
+    ]
+  }
+}

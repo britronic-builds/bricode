@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "description": "mode restart is the same as no mode.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "timer", "every": "short" },
+        "mode": "restart",
+        "do": [
+          { "op": "sound.play", "dev": "train1", "sound": "bell" },
+          { "op": "wait", "time": "medium" },
+          { "op": "sound.play", "dev": "train1", "sound": "horn" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 2500, "type": "stop" }],
+  "until": 2500,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 2000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 2500, "op": "motor.stop", "dev": "train1" },
+      { "at": 2500, "op": "sound.stop", "dev": "train1" },
+      { "at": 2500, "op": "position.set", "dev": "gate1", "pos": 90 }
+    ],
+    "run": [
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 2500, "state": "stopped", "rules": [] }
+    ]
+  }
+}

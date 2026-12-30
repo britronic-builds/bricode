@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "level": 1,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": "forever",
+          "do": [
+            { "op": "rgb.set", "dev": "star1", "color": "red" },
+            { "op": "wait", "time": "short" },
+            { "op": "rgb.set", "dev": "star1", "color": "yellow" },
+            { "op": "wait", "time": "short" },
+            { "op": "rgb.set", "dev": "star1", "color": "green" },
+            { "op": "wait", "time": "short" },
+            { "op": "rgb.set", "dev": "star1", "color": "blue" },
+            { "op": "wait", "time": "short" }
+          ]
+        }
+      ]
+    }
+  ]
+}

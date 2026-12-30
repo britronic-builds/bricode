@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "description": "A custom event triggers its rule every time it is reported.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": {
+          "type": "event",
+          "dev": "gate1",
+          "name": "passed"
+        },
+        "do": [
+          {
+            "op": "act",
+            "dev": "gate1",
+            "name": "blink"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 100,
+      "type": "event",
+      "dev": "gate1",
+      "name": "passed"
+    },
+    {
+      "at": 200,
+      "type": "event",
+      "dev": "gate1",
+      "name": "passed"
+    }
+  ],
+  "until": 700,
+  "expect": {
+    "actions": [
+      {
+        "at": 100,
+        "op": "act",
+        "dev": "gate1",
+        "name": "blink"
+      },
+      {
+        "at": 200,
+        "op": "act",
+        "dev": "gate1",
+        "name": "blink"
+      }
+    ],
+    "run": [
+      {
+        "at": 200,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 700,
+        "state": "running",
+        "rules": []
+      }
+    ]
+  }
+}

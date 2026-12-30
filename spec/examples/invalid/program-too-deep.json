@@ -1,0 +1,68 @@
+{
+  "description": "The innermost step lies on level 9.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": 2,
+            "do": [
+              {
+                "op": "repeat",
+                "count": 2,
+                "do": [
+                  {
+                    "op": "repeat",
+                    "count": 2,
+                    "do": [
+                      {
+                        "op": "repeat",
+                        "count": 2,
+                        "do": [
+                          {
+                            "op": "repeat",
+                            "count": 2,
+                            "do": [
+                              {
+                                "op": "repeat",
+                                "count": 2,
+                                "do": [
+                                  {
+                                    "op": "repeat",
+                                    "count": 2,
+                                    "do": [
+                                      {
+                                        "op": "repeat",
+                                        "count": 2,
+                                        "do": [{ "op": "motor.stop", "dev": "train1" }]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "too-deep",
+    "message": "steps are nested deeper than 8",
+    "at": { "rule": 0, "path": [0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  }
+}

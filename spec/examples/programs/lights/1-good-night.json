@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "name": "Good night",
+  "level": 1,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        {
+          "op": "repeat",
+          "count": 3,
+          "do": [
+            { "op": "light.set", "dev": "chain1", "level": "bright" },
+            { "op": "wait", "time": "short" },
+            { "op": "light.set", "dev": "chain1", "level": "dim" },
+            { "op": "wait", "time": "short" },
+            { "op": "light.set", "dev": "chain1", "level": "off" },
+            { "op": "wait", "time": "short" }
+          ]
+        }
+      ]
+    }
+  ]
+}

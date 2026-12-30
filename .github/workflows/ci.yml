@@ -1,0 +1,118 @@
+name: CI
+
+# Only started by hand while the repository is private. Add push to main and pull_request
+# when it is published.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run format:check
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: pipx install clang-format==19.1.7
+      - name: clang-format
+        run: git ls-files '*.h' '*.cpp' '*.ino' | xargs clang-format --dry-run --Werror
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - name: Generated code matches spec/
+        run: npm run generate:check
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Size of the package
+        run: |
+          set -o pipefail
+          npm run -s size | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: web
+
+  web-e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: web
+      - run: npm run test:e2e
+        working-directory: web
+
+  spec:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/check-spec/package-lock.json
+      - run: npm ci
+        working-directory: tools/check-spec
+      - run: npm run check
+        working-directory: tools/check-spec
+
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: pipx install platformio==6.2.0
+      - run: tools/check-no-arduino.sh
+      - run: pio test -e native
+
+  arduino:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { example: Minimal, board: esp32dev, platform: espressif32@9.0.0 }
+          - { example: BlinkStory, board: esp32dev, platform: espressif32@9.0.0 }
+          - { example: BlinkStory, board: pico, platform: raspberrypi@1.20.0 }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.platform }}
+      - run: pipx install platformio==6.2.0
+      - name: Build ${{ matrix.example }} for ${{ matrix.board }}
+        run: >
+          pio ci examples/${{ matrix.example }}/${{ matrix.example }}.ino --lib=.
+          --board=${{ matrix.board }}
+          --project-option="platform=${{ matrix.platform }}"
+          --project-option="framework=arduino"

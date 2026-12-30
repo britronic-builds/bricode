@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "description": "Rules for messages alone do not keep a program running, because nobody is left to send.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "wait", "time": "short" },
+          { "op": "send", "name": "done" }
+        ]
+      },
+      {
+        "when": { "type": "message", "name": "done" },
+        "do": [
+          { "op": "sound.play", "dev": "train1", "sound": "bell" },
+          { "op": "wait", "time": "short" }
+        ]
+      }
+    ]
+  },
+  "until": 2000,
+  "expect": {
+    "actions": [{ "at": 1000, "op": "sound.play", "dev": "train1", "sound": "bell" }],
+    "run": [
+      { "at": 1000, "state": "running", "rules": [{ "rule": 1, "path": [1] }] },
+      { "at": 2000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

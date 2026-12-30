@@ -1,0 +1,20 @@
+{
+  "description": "The second operand is missing.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "var.set", "name": "n", "value": { "fn": "add", "a": 1 } }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "not an expression: nothing",
+    "at": { "rule": 0, "path": [0], "field": "value" }
+  }
+}

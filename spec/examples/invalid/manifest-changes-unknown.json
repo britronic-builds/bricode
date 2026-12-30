@@ -1,0 +1,31 @@
+{
+  "description": "A custom action changes something that is not a capability of an actuator.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": {
+      "id": "test"
+    },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "lamp1",
+        "caps": {
+          "custom": {
+            "actions": [
+              {
+                "name": "blink",
+                "changes": "buttons"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "/devices/0/caps/custom/actions/0/changes must be equal to one of the allowed values"
+  }
+}

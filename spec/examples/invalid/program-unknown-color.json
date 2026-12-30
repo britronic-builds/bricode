@@ -1,0 +1,17 @@
+{
+  "description": "A colour the light does not have.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [{ "op": "rgb.set", "dev": "lamp1", "color": "pink" }] }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-value",
+    "message": "colour \"pink\" is not one of: red, yellow, green, blue, white, off",
+    "at": { "rule": 0, "path": [0], "field": "color" }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "description": "Trying out a tile works while a program runs and does not disturb it.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+          { "op": "wait", "time": "short" },
+          { "op": "rgb.set", "dev": "lamp1", "color": "green" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 500, "type": "do", "action": { "op": "rgb.set", "dev": "lamp1", "color": "blue" } },
+    {
+      "at": 600,
+      "type": "do",
+      "action": { "op": "motor.run", "dev": "train1", "speed": "fast", "dir": "rev" }
+    },
+    { "at": 1500, "type": "do", "action": { "op": "sound.play", "dev": "train1", "sound": "bell" } }
+  ],
+  "until": 1500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 500, "op": "rgb.set", "dev": "lamp1", "color": "blue" },
+      { "at": 600, "op": "motor.run", "dev": "train1", "speed": -90 },
+      { "at": 1000, "op": "rgb.set", "dev": "lamp1", "color": "green" },
+      { "at": 1500, "op": "sound.play", "dev": "train1", "sound": "bell" }
+    ],
+    "run": [
+      { "at": 600, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 1000, "state": "stopped", "rules": [] },
+      { "at": 1500, "state": "stopped", "rules": [] }
+    ]
+  }
+}

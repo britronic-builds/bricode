@@ -1,0 +1,21 @@
+{
+  "description": "Two sounds with the same name.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "box1",
+        "caps": { "sound": { "sounds": [{ "name": "bell" }, { "name": "bell" }] } }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "duplicate-name",
+    "message": "box1: \"bell\" is listed twice",
+    "at": { "device": 0, "field": "sound" }
+  }
+}

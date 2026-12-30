@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "description": "Stop also works when no program runs.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "motor.run", "dev": "train1", "speed": "fast" }]
+      }
+    ]
+  },
+  "events": [{ "at": 1000, "type": "stop" }],
+  "until": 1000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 90 },
+      { "at": 1000, "op": "motor.stop", "dev": "train1" },
+      { "at": 1000, "op": "sound.stop", "dev": "train1" },
+      { "at": 1000, "op": "position.set", "dev": "gate1", "pos": 90 }
+    ],
+    "run": [
+      { "at": 0, "state": "stopped", "rules": [] },
+      { "at": 1000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

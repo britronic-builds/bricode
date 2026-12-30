@@ -1,0 +1,20 @@
+{
+  "description": "wait.until cannot wait for a timer.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "wait.until", "until": { "type": "timer", "every": "short" } }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-field",
+    "message": "wait.until cannot wait for timer",
+    "at": { "rule": 0, "path": [0], "field": "until" }
+  }
+}

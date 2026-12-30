@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "description": "Starting while the program runs ends it like stop and begins from the first step.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait", "time": "medium" },
+          { "op": "motor.run", "dev": "train1", "speed": "fast" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 500, "type": "start" }],
+  "until": 3500,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 500, "op": "motor.stop", "dev": "train1" },
+      { "at": 500, "op": "sound.stop", "dev": "train1" },
+      { "at": 500, "op": "position.set", "dev": "gate1", "pos": 90 },
+      { "at": 500, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 3500, "op": "motor.run", "dev": "train1", "speed": 90 }
+    ],
+    "run": [
+      { "at": 500, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 3000, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 3500, "state": "stopped", "rules": [] }
+    ]
+  }
+}

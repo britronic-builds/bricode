@@ -1,0 +1,33 @@
+{
+  "description": "17 rules.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] },
+      { "when": { "type": "start" }, "do": [] }
+    ]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "too-many-rules",
+    "message": "more than 16 rules",
+    "at": { "rule": 16 }
+  }
+}

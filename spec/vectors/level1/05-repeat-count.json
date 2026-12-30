@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "description": "The whole row three times; the next pass follows without a gap.",
+  "manifest": "lights",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": 3,
+            "do": [
+              { "op": "light.set", "dev": "lamp1", "level": "bright" },
+              { "op": "wait", "time": "short" },
+              { "op": "light.set", "dev": "lamp1", "level": "off" },
+              { "op": "wait", "time": "short" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "until": 7000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 1000, "op": "light.set", "dev": "lamp1", "level": 0 },
+      { "at": 2000, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 3000, "op": "light.set", "dev": "lamp1", "level": 0 },
+      { "at": 4000, "op": "light.set", "dev": "lamp1", "level": 100 },
+      { "at": 5000, "op": "light.set", "dev": "lamp1", "level": 0 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [0, 1] }] },
+      { "at": 1000, "state": "running", "rules": [{ "rule": 0, "path": [0, 3] }] },
+      { "at": 2000, "state": "running", "rules": [{ "rule": 0, "path": [0, 1] }] },
+      { "at": 6000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

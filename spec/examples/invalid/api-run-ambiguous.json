@@ -1,0 +1,10 @@
+{
+  "description": "program.run with both a stored program and data.",
+  "kind": "api",
+  "document": { "t": "program.run", "id": 1, "program": "p1", "data": { "v": 1, "rules": [] } },
+  "expect": {
+    "by": "schema",
+    "code": "bad-message",
+    "message": "/ must match exactly one schema in oneOf"
+  }
+}

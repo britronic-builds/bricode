@@ -1,0 +1,137 @@
+{
+  "v": 1,
+  "description": "The minimum time also counts from one pass to the next. Stop and an immediate action act at once.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              {
+                "op": "rgb.set",
+                "dev": "lamp1",
+                "color": "red"
+              },
+              {
+                "op": "rgb.set",
+                "dev": "lamp1",
+                "color": "green"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 700,
+      "type": "do",
+      "action": {
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "white"
+      }
+    },
+    {
+      "at": 1600,
+      "type": "stop"
+    }
+  ],
+  "until": 2000,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "red"
+      },
+      {
+        "at": 500,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "green"
+      },
+      {
+        "at": 700,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "white"
+      },
+      {
+        "at": 1000,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "red"
+      },
+      {
+        "at": 1500,
+        "op": "rgb.set",
+        "dev": "lamp1",
+        "color": "green"
+      },
+      {
+        "at": 1600,
+        "op": "motor.stop",
+        "dev": "train1"
+      },
+      {
+        "at": 1600,
+        "op": "sound.stop",
+        "dev": "train1"
+      },
+      {
+        "at": 1600,
+        "op": "position.set",
+        "dev": "gate1",
+        "pos": 90
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0, 0]
+          }
+        ]
+      },
+      {
+        "at": 990,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0, 1]
+          }
+        ]
+      },
+      {
+        "at": 1000,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0, 0]
+          }
+        ]
+      },
+      {
+        "at": 1600,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

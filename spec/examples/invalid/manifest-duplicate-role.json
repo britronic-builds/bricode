@@ -1,0 +1,25 @@
+{
+  "description": "Two devices with the same role.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "servo1",
+        "caps": { "position": { "positions": { "left": 0, "right": 90 }, "min": 0, "max": 90 } }
+      },
+      {
+        "role": "servo1",
+        "caps": { "position": { "positions": { "left": 0, "right": 90 }, "min": 0, "max": 90 } }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "duplicate-name",
+    "message": "servo1: the role is used twice",
+    "at": { "device": 1, "field": "role" }
+  }
+}

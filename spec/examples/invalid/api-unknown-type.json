@@ -1,0 +1,6 @@
+{
+  "description": "A message type the API does not have; projects use the prefix x.",
+  "kind": "api",
+  "document": { "t": "pair" },
+  "expect": { "by": "schema", "code": "bad-message", "message": "unknown message type \"pair\"" }
+}

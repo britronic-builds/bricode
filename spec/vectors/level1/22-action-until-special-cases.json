@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "description": "An action with `until` that failed is not waited for; an event before the action does not count; an immediate action does not wait; stop ends the waiting.",
+  "manifest": "station",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          {
+            "op": "repeat",
+            "count": "forever",
+            "do": [
+              { "op": "act", "dev": "display1", "name": "load" },
+              { "op": "wait", "time": "short" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 0, "type": "fail", "dev": "display1", "fail": true },
+    { "at": 500, "type": "fail", "dev": "display1", "fail": false },
+    { "at": 500, "type": "event", "dev": "display1", "name": "tapped" },
+    { "at": 700, "type": "do", "action": { "op": "act", "dev": "display1", "name": "board" } },
+    { "at": 3000, "type": "event", "dev": "display1", "name": "tapped" },
+    { "at": 6000, "type": "stop" },
+    { "at": 6500, "type": "event", "dev": "display1", "name": "tapped" }
+  ],
+  "until": 7000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "act", "dev": "display1", "name": "load", "ok": false },
+      { "at": 700, "op": "act", "dev": "display1", "name": "board" },
+      { "at": 1000, "op": "act", "dev": "display1", "name": "load" },
+      { "at": 4000, "op": "act", "dev": "display1", "name": "load" },
+      { "at": 6000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [{ "rule": 0, "path": [0, 1] }],
+        "failed": [{ "dev": "display1", "rule": 0, "path": [0, 0] }]
+      },
+      { "at": 2500, "state": "running", "rules": [{ "rule": 0, "path": [0, 0] }] },
+      { "at": 3000, "state": "running", "rules": [{ "rule": 0, "path": [0, 1] }] },
+      { "at": 5000, "state": "running", "rules": [{ "rule": 0, "path": [0, 0] }] },
+      { "at": 6000, "state": "stopped", "rules": [] },
+      { "at": 7000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

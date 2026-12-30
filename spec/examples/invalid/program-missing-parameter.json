@@ -1,0 +1,20 @@
+{
+  "description": "A custom action without one of its parameters.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "act", "dev": "gate1", "name": "signal", "args": { "color": "red" } }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "bad-field",
+    "message": "parameter time is missing",
+    "at": { "rule": 0, "path": [0], "field": "time" }
+  }
+}

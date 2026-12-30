@@ -1,0 +1,115 @@
+{
+  "v": 1,
+  "description": "A command stays at least 0.5 s before the next one for the same property of the device. Meanwhile the latest action is the active step.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow"
+          },
+          {
+            "op": "motor.stop",
+            "dev": "train1"
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow",
+            "dir": "rev"
+          },
+          {
+            "op": "wait",
+            "time": "short"
+          },
+          {
+            "op": "motor.stop",
+            "dev": "train1"
+          }
+        ]
+      }
+    ]
+  },
+  "until": 2000,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 30
+      },
+      {
+        "at": 500,
+        "op": "motor.stop",
+        "dev": "train1"
+      },
+      {
+        "at": 1000,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -30
+      },
+      {
+        "at": 2000,
+        "op": "motor.stop",
+        "dev": "train1"
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 490,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [0]
+          }
+        ]
+      },
+      {
+        "at": 500,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [1]
+          }
+        ]
+      },
+      {
+        "at": 1000,
+        "state": "running",
+        "rules": [
+          {
+            "rule": 0,
+            "path": [3]
+          }
+        ]
+      },
+      {
+        "at": 2000,
+        "state": "stopped",
+        "rules": []
+      }
+    ]
+  }
+}

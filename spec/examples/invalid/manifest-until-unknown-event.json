@@ -1,0 +1,26 @@
+{
+  "description": "An action ends with an event the device does not have.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "display1",
+        "caps": {
+          "custom": {
+            "actions": [{ "name": "board", "until": "tapped" }],
+            "events": [{ "name": "swiped" }]
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-value",
+    "message": "display1: the device has no event \"tapped\"",
+    "at": { "device": 0, "field": "custom" }
+  }
+}

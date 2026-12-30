@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "description": "A colour starts its rule; the program stays active for further events.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "motor.run", "dev": "train1", "speed": "slow" }]
+      },
+      {
+        "when": { "type": "color", "dev": "sensor1", "color": "red" },
+        "do": [
+          { "op": "rgb.set", "dev": "lamp1", "color": "red" },
+          { "op": "motor.stop", "dev": "train1" },
+          { "op": "wait", "time": "long" },
+          { "op": "motor.run", "dev": "train1", "speed": "slow" }
+        ]
+      }
+    ]
+  },
+  "events": [{ "at": 2000, "type": "color", "dev": "sensor1", "color": "red" }],
+  "until": 8000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 2000, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 2000, "op": "motor.stop", "dev": "train1" },
+      { "at": 7000, "op": "motor.run", "dev": "train1", "speed": 30 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 2000, "state": "running", "rules": [{ "rule": 1, "path": [2] }] },
+      { "at": 7000, "state": "running", "rules": [] },
+      { "at": 8000, "state": "running", "rules": [] }
+    ]
+  }
+}

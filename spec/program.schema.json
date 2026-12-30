@@ -1,0 +1,854 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bricode.invalid/v1/program.schema.json",
+  "title": "bricode program",
+  "description": "A program: rules with a trigger and steps. See docs/program-format.md. Unknown extra fields are allowed and ignored.",
+  "type": "object",
+  "required": ["v", "rules"],
+  "properties": {
+    "v": {
+      "description": "Major version of the format.",
+      "const": 1
+    },
+    "name": {
+      "description": "Display name, optional.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "level": {
+      "description": "Lowest level that can edit the whole program. Written by the editor, ignored by the engine.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Technical name: role, colour, position, button, sound, action, event, value or parameter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,23}$"
+    },
+    "label": {
+      "description": "Free text shown to or typed by a person who can read.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "rule": {
+      "description": "One trigger and the steps it starts.",
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/trigger"
+        },
+        "mode": {
+          "description": "What happens if the trigger fires while the rule is running. Default: restart.",
+          "enum": ["restart", "ignore", "queue"]
+        },
+        "do": {
+          "$ref": "#/$defs/steps"
+        }
+      },
+      "required": ["when", "do"]
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/onStart"
+        },
+        {
+          "$ref": "#/$defs/onColor"
+        },
+        {
+          "$ref": "#/$defs/onNear"
+        },
+        {
+          "$ref": "#/$defs/onFar"
+        },
+        {
+          "$ref": "#/$defs/onButton"
+        },
+        {
+          "$ref": "#/$defs/onEvent"
+        },
+        {
+          "$ref": "#/$defs/onTimer"
+        },
+        {
+          "$ref": "#/$defs/onMessage"
+        }
+      ]
+    },
+    "condition": {
+      "description": "Something `wait.until` can wait for.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/onColor"
+        },
+        {
+          "$ref": "#/$defs/onNear"
+        },
+        {
+          "$ref": "#/$defs/onFar"
+        },
+        {
+          "$ref": "#/$defs/onButton"
+        },
+        {
+          "$ref": "#/$defs/onEvent"
+        },
+        {
+          "$ref": "#/$defs/onMessage"
+        }
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "step": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/motorRun"
+        },
+        {
+          "$ref": "#/$defs/motorStop"
+        },
+        {
+          "$ref": "#/$defs/lightSet"
+        },
+        {
+          "$ref": "#/$defs/rgbSet"
+        },
+        {
+          "$ref": "#/$defs/soundPlay"
+        },
+        {
+          "$ref": "#/$defs/positionSet"
+        },
+        {
+          "$ref": "#/$defs/act"
+        },
+        {
+          "$ref": "#/$defs/stopAll"
+        },
+        {
+          "$ref": "#/$defs/wait"
+        },
+        {
+          "$ref": "#/$defs/waitUntil"
+        },
+        {
+          "$ref": "#/$defs/repeat"
+        },
+        {
+          "$ref": "#/$defs/if"
+        },
+        {
+          "$ref": "#/$defs/varSet"
+        },
+        {
+          "$ref": "#/$defs/varChange"
+        },
+        {
+          "$ref": "#/$defs/send"
+        }
+      ]
+    },
+    "action": {
+      "description": "Steps that act on a device at once.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/motorRun"
+        },
+        {
+          "$ref": "#/$defs/motorStop"
+        },
+        {
+          "$ref": "#/$defs/lightSet"
+        },
+        {
+          "$ref": "#/$defs/rgbSet"
+        },
+        {
+          "$ref": "#/$defs/soundPlay"
+        },
+        {
+          "$ref": "#/$defs/positionSet"
+        },
+        {
+          "$ref": "#/$defs/act"
+        },
+        {
+          "$ref": "#/$defs/stopAll"
+        }
+      ]
+    },
+    "immediateAction": {
+      "description": "Action executed outside a program (`do` in the runtime API): symbols and numbers only, no expressions.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/action"
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "motor.run"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "speed": {
+                "type": ["string", "integer"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "light.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "level": {
+                "type": ["string", "integer"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "position.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "pos": {
+                "type": ["string", "integer"]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "act"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "args": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": ["string", "number"]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "onStart": {
+      "description": "The program starts.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "start"
+        }
+      },
+      "required": ["type"]
+    },
+    "onColor": {
+      "description": "A sensor starts to see a colour.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "color"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "color": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["type", "color"]
+    },
+    "onNear": {
+      "description": "Something came near.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "near"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["type"]
+    },
+    "onFar": {
+      "description": "Something went away.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "far"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["type"]
+    },
+    "onButton": {
+      "description": "A button was pressed.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "button"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "button": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["type", "button"]
+    },
+    "onEvent": {
+      "description": "A custom event from the manifest.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "event"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["type", "name"]
+    },
+    "onTimer": {
+      "description": "Again and again, first after one interval.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "timer"
+        },
+        "every": {
+          "$ref": "#/$defs/fixedDuration"
+        }
+      },
+      "required": ["type", "every"]
+    },
+    "onMessage": {
+      "description": "A `send` step sent this message.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "message"
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": ["type", "name"]
+    },
+    "motorRun": {
+      "description": "Turn a motor on. `rev` flips the sign of `speed`.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "motor.run"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        },
+        "dir": {
+          "enum": ["fwd", "rev"]
+        }
+      },
+      "required": ["op", "speed"]
+    },
+    "motorStop": {
+      "description": "Turn a motor off.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "motor.stop"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["op"]
+    },
+    "lightSet": {
+      "description": "Set the brightness of a light.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "light.set"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "level": {
+          "$ref": "#/$defs/brightness"
+        }
+      },
+      "required": ["op", "level"]
+    },
+    "rgbSet": {
+      "description": "Set the colour of a light.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "rgb.set"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "color": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["op", "color"]
+    },
+    "soundPlay": {
+      "description": "Start a sound; does not wait for its end.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "sound.play"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "sound": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["op", "sound"]
+    },
+    "positionSet": {
+      "description": "Move an actuator to a position; does not wait for arrival.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "position.set"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "pos": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": ["op", "pos"]
+    },
+    "act": {
+      "description": "Run a custom action described in the manifest.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "act"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/id"
+        },
+        "args": {
+          "description": "One value per parameter of the action.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/arg"
+          }
+        }
+      },
+      "required": ["op", "name"]
+    },
+    "stopAll": {
+      "description": "Same as the stop button: ends the program, actuators go to their safe state.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "stop.all"
+        }
+      },
+      "required": ["op"]
+    },
+    "wait": {
+      "description": "Wait for a while.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "wait"
+        },
+        "time": {
+          "$ref": "#/$defs/duration"
+        }
+      },
+      "required": ["op", "time"]
+    },
+    "waitUntil": {
+      "description": "Wait until something happens.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "wait.until"
+        },
+        "until": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": ["op", "until"]
+    },
+    "repeat": {
+      "description": "Run the inner steps several times.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "repeat"
+        },
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "do": {
+          "$ref": "#/$defs/steps"
+        }
+      },
+      "required": ["op", "count", "do"]
+    },
+    "if": {
+      "description": "Run one of two branches.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "if"
+        },
+        "cond": {
+          "$ref": "#/$defs/number"
+        },
+        "then": {
+          "$ref": "#/$defs/steps"
+        },
+        "else": {
+          "$ref": "#/$defs/steps"
+        }
+      },
+      "required": ["op", "cond", "then"]
+    },
+    "varSet": {
+      "description": "Set a variable.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "var.set"
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        },
+        "value": {
+          "$ref": "#/$defs/number"
+        }
+      },
+      "required": ["op", "name", "value"]
+    },
+    "varChange": {
+      "description": "Add to a variable.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "var.change"
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        },
+        "value": {
+          "$ref": "#/$defs/number"
+        }
+      },
+      "required": ["op", "name", "value"]
+    },
+    "send": {
+      "description": "Trigger all `message` rules of that name.",
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "send"
+        },
+        "name": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": ["op", "name"]
+    },
+    "speed": {
+      "description": "Symbol or percent, negative is backwards.",
+      "anyOf": [
+        {
+          "enum": ["slow", "medium", "fast"]
+        },
+        {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "fixedDuration": {
+      "description": "Symbol or seconds in tenths.",
+      "anyOf": [
+        {
+          "enum": ["short", "medium", "long"]
+        },
+        {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        }
+      ]
+    },
+    "duration": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fixedDuration"
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "brightness": {
+      "description": "Symbol or percent.",
+      "anyOf": [
+        {
+          "enum": ["off", "dim", "bright"]
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "position": {
+      "description": "Name from the manifest or a number in the range of the device.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "count": {
+      "anyOf": [
+        {
+          "const": "forever"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "arg": {
+      "description": "Value of a parameter; the manifest says which kind.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "number": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/expression"
+        }
+      ]
+    },
+    "expression": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/exprValue"
+        },
+        {
+          "$ref": "#/$defs/exprVariable"
+        },
+        {
+          "$ref": "#/$defs/exprState"
+        },
+        {
+          "$ref": "#/$defs/exprNot"
+        },
+        {
+          "$ref": "#/$defs/exprBinary"
+        }
+      ]
+    },
+    "exprValue": {
+      "description": "Current reading of a device.",
+      "type": "object",
+      "properties": {
+        "val": {
+          "$ref": "#/$defs/id"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["val"]
+    },
+    "exprVariable": {
+      "description": "Current value of a variable.",
+      "type": "object",
+      "properties": {
+        "var": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": ["var"]
+    },
+    "exprState": {
+      "description": "1 if a sensor is in this state now, else 0.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/isColor"
+        },
+        {
+          "$ref": "#/$defs/isNear"
+        },
+        {
+          "$ref": "#/$defs/isFar"
+        }
+      ]
+    },
+    "isColor": {
+      "description": "The sensor sees this colour.",
+      "type": "object",
+      "properties": {
+        "is": {
+          "const": "color"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        },
+        "color": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["is", "color"]
+    },
+    "isNear": {
+      "description": "Something is near.",
+      "type": "object",
+      "properties": {
+        "is": {
+          "const": "near"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["is"]
+    },
+    "isFar": {
+      "description": "Nothing is near.",
+      "type": "object",
+      "properties": {
+        "is": {
+          "const": "far"
+        },
+        "dev": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["is"]
+    },
+    "exprNot": {
+      "description": "1 if `a` is 0, else 0.",
+      "type": "object",
+      "properties": {
+        "fn": {
+          "const": "not"
+        },
+        "a": {
+          "$ref": "#/$defs/number"
+        }
+      },
+      "required": ["fn", "a"]
+    },
+    "exprBinary": {
+      "description": "Arithmetic, comparison (1 or 0) or logic (1 or 0).",
+      "type": "object",
+      "properties": {
+        "fn": {
+          "enum": ["add", "sub", "mul", "div", "eq", "ne", "lt", "le", "gt", "ge", "and", "or"]
+        },
+        "a": {
+          "$ref": "#/$defs/number"
+        },
+        "b": {
+          "$ref": "#/$defs/number"
+        }
+      },
+      "required": ["fn", "a", "b"]
+    }
+  }
+}

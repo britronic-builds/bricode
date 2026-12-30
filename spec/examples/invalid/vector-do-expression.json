@@ -1,0 +1,24 @@
+{
+  "description": "An immediate action with an expression.",
+  "kind": "vector",
+  "document": {
+    "v": 1,
+    "description": "An immediate action with an expression.",
+    "manifest": "train",
+    "program": { "v": 1, "level": 1, "rules": [] },
+    "events": [
+      {
+        "at": 0,
+        "type": "do",
+        "action": { "op": "motor.run", "dev": "train1", "speed": { "var": "n" } }
+      }
+    ],
+    "until": 0,
+    "expect": { "actions": [], "run": [{ "at": 0, "state": "stopped", "rules": [] }] }
+  },
+  "expect": {
+    "by": "schema",
+    "code": "bad-vector",
+    "message": "bad-field in the immediate action at 0: speed has no usable value: {\"var\":\"n\"}"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "description": "The first reading after the start is a change; between near and far it counts as far.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      { "when": { "type": "near", "dev": "eye1" }, "do": [{ "op": "motor.stop", "dev": "belt1" }] },
+      {
+        "when": { "type": "far", "dev": "eye1" },
+        "do": [{ "op": "motor.run", "dev": "belt1", "speed": "slow" }]
+      }
+    ]
+  },
+  "events": [
+    { "at": 100, "type": "value", "dev": "eye1", "key": "distance", "value": 100 },
+    { "at": 200, "type": "value", "dev": "eye1", "key": "distance", "value": 130 }
+  ],
+  "until": 200,
+  "expect": {
+    "actions": [{ "at": 100, "op": "motor.run", "dev": "belt1", "speed": 20 }],
+    "run": [{ "at": 200, "state": "running", "rules": [] }]
+  }
+}

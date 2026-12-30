@@ -1,0 +1,10 @@
+{
+  "description": "An error code that does not exist.",
+  "kind": "api",
+  "document": { "t": "error", "id": 1, "code": "oops", "msg": "?" },
+  "expect": {
+    "by": "schema",
+    "code": "bad-message",
+    "message": "/code must be equal to one of the allowed values; /code must match pattern \"^x\\.\"; /code must match a schema in anyOf"
+  }
+}

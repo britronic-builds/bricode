@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "description": "If a safe state cannot be reached, the run state names the device without rule and path.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "belt1", "speed": "slow" },
+          { "op": "wait", "time": 10 }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 500, "type": "fail", "dev": "belt1", "fail": true },
+    { "at": 1000, "type": "stop" }
+  ],
+  "until": 1000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 20 },
+      { "at": 1000, "op": "position.set", "dev": "elbow1", "pos": 120 },
+      { "at": 1000, "op": "motor.stop", "dev": "belt1", "ok": false }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [1] }] },
+      { "at": 1000, "state": "stopped", "rules": [], "failed": [{ "dev": "belt1" }] }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "A named position outside min and max.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "servo1",
+        "caps": { "position": { "positions": { "left": 0, "right": 90 }, "min": 0, "max": 60 } }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "out-of-range",
+    "message": "servo1: position right (90) is outside 0 to 60",
+    "at": { "device": 0, "field": "position" }
+  }
+}

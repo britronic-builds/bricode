@@ -1,0 +1,10 @@
+{
+  "description": "program.put needs an id, because it always gets an answer.",
+  "kind": "api",
+  "document": { "t": "program.put", "data": { "v": 1, "rules": [] } },
+  "expect": {
+    "by": "schema",
+    "code": "bad-message",
+    "message": "/ must have required property 'id'"
+  }
+}

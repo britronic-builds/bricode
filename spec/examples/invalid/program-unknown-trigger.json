@@ -1,0 +1,15 @@
+{
+  "description": "A trigger the format does not have.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [{ "when": { "type": "shake" }, "do": [{ "op": "motor.stop", "dev": "train1" }] }]
+  },
+  "expect": {
+    "by": "schema",
+    "code": "unknown-trigger",
+    "message": "unknown trigger \"shake\"",
+    "at": { "rule": 0, "field": "when" }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Larger than 16 kB. padTo: fill up with spaces to this number of bytes.",
+  "kind": "program",
+  "manifest": "train",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "motor.run", "dev": "train1", "speed": "slow" }]
+      }
+    ]
+  },
+  "padTo": 16385,
+  "expect": {
+    "by": "rule",
+    "code": "too-large",
+    "message": "16385 bytes, at most 16384 are allowed",
+    "at": {}
+  }
+}

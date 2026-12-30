@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "description": "near at 80 or less, far above 120; between the two nothing changes.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      { "when": { "type": "near", "dev": "eye1" }, "do": [{ "op": "motor.stop", "dev": "belt1" }] },
+      {
+        "when": { "type": "far", "dev": "eye1" },
+        "do": [{ "op": "motor.run", "dev": "belt1", "speed": "slow" }]
+      }
+    ]
+  },
+  "before": [{ "type": "value", "dev": "eye1", "key": "distance", "value": 300 }],
+  "events": [
+    { "at": 100, "type": "value", "dev": "eye1", "key": "distance", "value": 81 },
+    { "at": 200, "type": "value", "dev": "eye1", "key": "distance", "value": 80 },
+    { "at": 300, "type": "value", "dev": "eye1", "key": "distance", "value": 100 },
+    { "at": 400, "type": "value", "dev": "eye1", "key": "distance", "value": 80 },
+    { "at": 500, "type": "value", "dev": "eye1", "key": "distance", "value": 120 },
+    { "at": 600, "type": "value", "dev": "eye1", "key": "distance", "value": 121 },
+    { "at": 700, "type": "value", "dev": "eye1", "key": "distance", "value": 100 },
+    { "at": 800, "type": "value", "dev": "eye1", "key": "distance", "value": 10 }
+  ],
+  "until": 800,
+  "expect": {
+    "actions": [
+      { "at": 200, "op": "motor.stop", "dev": "belt1" },
+      { "at": 600, "op": "motor.run", "dev": "belt1", "speed": 20 },
+      { "at": 800, "op": "motor.stop", "dev": "belt1" }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [] },
+      { "at": 800, "state": "running", "rules": [] }
+    ]
+  }
+}

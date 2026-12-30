@@ -1,0 +1,24 @@
+{
+  "description": "An element of level 3 on a device that supports level 2.",
+  "kind": "program",
+  "manifest": "lights",
+  "document": {
+    "v": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [{ "op": "light.set", "dev": "lamp1", "level": "bright" }]
+      },
+      {
+        "when": { "type": "timer", "every": "short" },
+        "do": [{ "op": "light.set", "dev": "lamp1", "level": "off" }]
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unsupported-level",
+    "message": "needs level 3, the device supports up to 2",
+    "at": { "rule": 1, "field": "when" }
+  }
+}

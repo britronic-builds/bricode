@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "description": "wait.until near and far go on at once if it is already so.",
+  "manifest": "arm",
+  "program": {
+    "v": 1,
+    "level": 2,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "motor.run", "dev": "belt1", "speed": "fast" },
+          { "op": "wait.until", "until": { "type": "near", "dev": "eye1" } },
+          { "op": "motor.stop", "dev": "belt1" },
+          { "op": "wait.until", "until": { "type": "far", "dev": "eye1" } },
+          { "op": "motor.run", "dev": "belt1", "speed": "slow" }
+        ]
+      }
+    ]
+  },
+  "before": [{ "type": "value", "dev": "eye1", "key": "distance", "value": 50 }],
+  "events": [{ "at": 700, "type": "value", "dev": "eye1", "key": "distance", "value": 300 }],
+  "until": 700,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "motor.run", "dev": "belt1", "speed": 60 },
+      { "at": 0, "op": "motor.stop", "dev": "belt1" },
+      { "at": 700, "op": "motor.run", "dev": "belt1", "speed": 20 }
+    ],
+    "run": [
+      { "at": 0, "state": "running", "rules": [{ "rule": 0, "path": [3] }] },
+      { "at": 700, "state": "stopped", "rules": [] }
+    ]
+  }
+}

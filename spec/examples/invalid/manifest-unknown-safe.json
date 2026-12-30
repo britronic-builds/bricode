@@ -1,0 +1,28 @@
+{
+  "description": "The safe position is not in the list.",
+  "kind": "manifest",
+  "document": {
+    "v": 1,
+    "project": { "id": "test" },
+    "maxLevel": 2,
+    "devices": [
+      {
+        "role": "servo1",
+        "caps": {
+          "position": {
+            "positions": { "left": 0, "right": 90 },
+            "min": 0,
+            "max": 90,
+            "safe": "middle"
+          }
+        }
+      }
+    ]
+  },
+  "expect": {
+    "by": "rule",
+    "code": "unknown-value",
+    "message": "servo1: safe position \"middle\" is not in positions",
+    "at": { "device": 0, "field": "position" }
+  }
+}

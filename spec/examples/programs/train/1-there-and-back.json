@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "name": "There and back",
+  "level": 1,
+  "rules": [
+    {
+      "when": { "type": "start" },
+      "do": [
+        { "op": "motor.run", "dev": "train1", "speed": "slow", "dir": "fwd" },
+        { "op": "wait", "time": "medium" },
+        { "op": "motor.stop", "dev": "train1" },
+        { "op": "rgb.set", "dev": "lamp1", "color": "yellow" },
+        { "op": "wait", "time": "short" },
+        { "op": "motor.run", "dev": "train1", "speed": "fast", "dir": "rev" },
+        { "op": "wait", "time": "long" },
+        { "op": "motor.stop", "dev": "train1" }
+      ]
+    }
+  ]
+}

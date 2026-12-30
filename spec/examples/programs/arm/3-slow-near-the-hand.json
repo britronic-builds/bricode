@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "level": 3,
+  "rules": [
+    {
+      "when": { "type": "timer", "every": 0.5 },
+      "do": [
+        {
+          "op": "motor.run",
+          "dev": "belt1",
+          "speed": { "fn": "div", "a": { "val": "distance", "dev": "eye1" }, "b": 5 }
+        }
+      ]
+    },
+    {
+      "when": { "type": "event", "dev": "base1", "name": "bumped" },
+      "mode": "ignore",
+      "do": [
+        {
+          "op": "act",
+          "dev": "base1",
+          "name": "wave",
+          "args": { "speed": "fast", "side": "left", "times": 2 }
+        },
+        { "op": "wait", "time": "long" }
+      ]
+    }
+  ]
+}

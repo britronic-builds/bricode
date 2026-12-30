@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "project": { "id": "toy-railway", "name": "Toy railway", "iconset": "example-train" },
+  "maxLevel": 3,
+  "devices": [
+    {
+      "role": "train1",
+      "name": "Red train",
+      "icon": "train-red",
+      "online": true,
+      "caps": {
+        "motor": { "reverse": true, "speeds": { "slow": 30, "medium": 60, "fast": 90 } },
+        "sound": {
+          "sounds": [
+            { "name": "horn", "icon": "sound-horn" },
+            { "name": "bell", "icon": "sound-bell" }
+          ]
+        }
+      }
+    },
+    {
+      "role": "lamp1",
+      "name": "Signal",
+      "icon": "signal",
+      "online": true,
+      "caps": { "rgb": { "colors": ["red", "yellow", "green", "blue", "white", "off"] } }
+    },
+    {
+      "role": "sensor1",
+      "name": "Track sensor",
+      "icon": "eye",
+      "online": true,
+      "caps": {
+        "color-sensor": { "colors": ["red", "yellow", "green", "blue"] },
+        "distance-sensor": {
+          "values": { "distance": { "unit": "cm", "min": 0, "max": 10 } },
+          "near": 4,
+          "far": 6
+        }
+      }
+    },
+    {
+      "role": "gate1",
+      "name": "Gate",
+      "icon": "gate",
+      "online": true,
+      "caps": {
+        "position": {
+          "positions": { "open": 90, "closed": 0 },
+          "min": 0,
+          "max": 180,
+          "safe": "open"
+        },
+        "custom": {
+          "actions": [
+            { "name": "blink", "icon": "gate-blink" },
+            {
+              "name": "signal",
+              "icon": "gate-signal",
+              "level": 1,
+              "params": [
+                { "name": "color", "type": "color", "colors": ["red", "white"] },
+                { "name": "time", "type": "time" }
+              ]
+            }
+          ],
+          "events": [{ "name": "passed", "icon": "gate-passed" }]
+        }
+      }
+    }
+  ],
+  "durations": { "short": 1, "medium": 3, "long": 5 }
+}

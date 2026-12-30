@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "project": { "id": "robot-arm", "name": "Robot arm", "iconset": "robot" },
+  "maxLevel": 3,
+  "devices": [
+    {
+      "role": "base1",
+      "name": "Base",
+      "icon": "arm-base",
+      "caps": {
+        "position": { "positions": { "left": -90, "mid": 0, "right": 90 }, "min": -90, "max": 90 },
+        "custom": {
+          "actions": [
+            {
+              "name": "wave",
+              "icon": "arm-wave",
+              "level": 2,
+              "params": [
+                {
+                  "name": "speed",
+                  "type": "speed",
+                  "speeds": { "slow": 10, "fast": 50 },
+                  "reverse": true
+                },
+                {
+                  "name": "side",
+                  "type": "position",
+                  "positions": { "left": -45, "right": 45 },
+                  "min": -60,
+                  "max": 60
+                },
+                { "name": "times", "type": "count" }
+              ]
+            }
+          ],
+          "events": [{ "name": "bumped", "icon": "arm-bumped", "level": 2 }]
+        }
+      }
+    },
+    {
+      "role": "elbow1",
+      "name": "Elbow",
+      "icon": "arm-elbow",
+      "caps": {
+        "position": { "positions": { "up": 120, "down": 10 }, "min": 0, "max": 120, "safe": "up" }
+      }
+    },
+    {
+      "role": "gripper1",
+      "name": "Gripper",
+      "icon": "arm-gripper",
+      "caps": { "position": { "positions": { "open": 40, "closed": 0 }, "min": 0, "max": 40 } }
+    },
+    {
+      "role": "belt1",
+      "name": "Belt",
+      "icon": "belt",
+      "caps": { "motor": { "speeds": { "slow": 20, "medium": 40, "fast": 60 }, "max": 80 } }
+    },
+    {
+      "role": "eye1",
+      "name": "Eye",
+      "icon": "eye",
+      "caps": {
+        "distance-sensor": {
+          "values": { "distance": { "unit": "mm", "min": 0, "max": 400 } },
+          "near": 80,
+          "far": 120
+        }
+      }
+    }
+  ],
+  "durations": { "short": 0.5, "medium": 1, "long": 2 }
+}

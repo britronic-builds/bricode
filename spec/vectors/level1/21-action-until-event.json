@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "description": "An action with `until` is the active step until the device reports the event. Other events do not end it.",
+  "manifest": "station",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": { "type": "start" },
+        "do": [
+          { "op": "act", "dev": "display1", "name": "board" },
+          { "op": "motor.run", "dev": "train1", "speed": "slow" },
+          { "op": "wait", "time": "short" },
+          { "op": "act", "dev": "display1", "name": "alight" },
+          { "op": "motor.stop", "dev": "train1" }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 5000, "type": "event", "dev": "display1", "name": "tapped" },
+    { "at": 5500, "type": "event", "dev": "display1", "name": "tapped" },
+    { "at": 9000, "type": "event", "dev": "display1", "name": "tapped" }
+  ],
+  "until": 9000,
+  "expect": {
+    "actions": [
+      { "at": 0, "op": "act", "dev": "display1", "name": "board" },
+      { "at": 5000, "op": "motor.run", "dev": "train1", "speed": 30 },
+      { "at": 6000, "op": "act", "dev": "display1", "name": "alight" },
+      { "at": 9000, "op": "motor.stop", "dev": "train1" }
+    ],
+    "run": [
+      { "at": 4000, "state": "running", "rules": [{ "rule": 0, "path": [0] }] },
+      { "at": 5600, "state": "running", "rules": [{ "rule": 0, "path": [2] }] },
+      { "at": 8000, "state": "running", "rules": [{ "rule": 0, "path": [3] }] },
+      { "at": 9000, "state": "stopped", "rules": [] }
+    ]
+  }
+}

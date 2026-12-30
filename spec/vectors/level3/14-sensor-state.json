@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "description": "is asks for the present state of a sensor. Before the first reading nothing is near.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 3,
+    "rules": [
+      {
+        "when": { "type": "timer", "every": 1 },
+        "do": [
+          {
+            "op": "if",
+            "cond": { "is": "color", "dev": "sensor1", "color": "red" },
+            "then": [{ "op": "rgb.set", "dev": "lamp1", "color": "red" }],
+            "else": [{ "op": "rgb.set", "dev": "lamp1", "color": "off" }]
+          },
+          {
+            "op": "if",
+            "cond": { "is": "near", "dev": "sensor1" },
+            "then": [{ "op": "sound.play", "dev": "train1", "sound": "horn" }]
+          },
+          {
+            "op": "if",
+            "cond": { "is": "far", "dev": "sensor1" },
+            "then": [{ "op": "sound.play", "dev": "train1", "sound": "bell" }]
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    { "at": 1500, "type": "color", "dev": "sensor1", "color": "red" },
+    { "at": 1600, "type": "value", "dev": "sensor1", "key": "distance", "value": 2 },
+    { "at": 2500, "type": "value", "dev": "sensor1", "key": "distance", "value": 5 },
+    { "at": 2600, "type": "color", "dev": "sensor1", "color": "none" }
+  ],
+  "until": 3000,
+  "expect": {
+    "actions": [
+      { "at": 1000, "op": "rgb.set", "dev": "lamp1", "color": "off" },
+      { "at": 1000, "op": "sound.play", "dev": "train1", "sound": "bell" },
+      { "at": 2000, "op": "rgb.set", "dev": "lamp1", "color": "red" },
+      { "at": 2000, "op": "sound.play", "dev": "train1", "sound": "horn" },
+      { "at": 3000, "op": "rgb.set", "dev": "lamp1", "color": "off" },
+      { "at": 3000, "op": "sound.play", "dev": "train1", "sound": "horn" }
+    ],
+    "run": [{ "at": 3000, "state": "running", "rules": [] }]
+  }
+}

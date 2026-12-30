@@ -1,0 +1,672 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bricode.invalid/v1/api.schema.json",
+  "title": "bricode runtime API message",
+  "description": "One message between editor and device. See docs/runtime-api.md. Unknown extra fields are allowed and ignored.",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/fromDevice"
+    },
+    {
+      "$ref": "#/$defs/fromEditor"
+    },
+    {
+      "$ref": "#/$defs/custom"
+    }
+  ],
+  "$defs": {
+    "fromDevice": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hello"
+        },
+        {
+          "$ref": "#/$defs/manifest"
+        },
+        {
+          "$ref": "#/$defs/state"
+        },
+        {
+          "$ref": "#/$defs/run"
+        },
+        {
+          "$ref": "#/$defs/programs"
+        },
+        {
+          "$ref": "#/$defs/program"
+        },
+        {
+          "$ref": "#/$defs/settings"
+        },
+        {
+          "$ref": "#/$defs/ok"
+        },
+        {
+          "$ref": "#/$defs/error"
+        }
+      ]
+    },
+    "fromEditor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/do"
+        },
+        {
+          "$ref": "#/$defs/stop"
+        },
+        {
+          "$ref": "#/$defs/program.put"
+        },
+        {
+          "$ref": "#/$defs/program.get"
+        },
+        {
+          "$ref": "#/$defs/program.delete"
+        },
+        {
+          "$ref": "#/$defs/program.list"
+        },
+        {
+          "$ref": "#/$defs/program.run"
+        },
+        {
+          "$ref": "#/$defs/program.stop"
+        },
+        {
+          "$ref": "#/$defs/settings.get"
+        },
+        {
+          "$ref": "#/$defs/settings.set"
+        }
+      ]
+    },
+    "custom": {
+      "description": "Message of the embedding project: x.<project.id>.<name>.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "pattern": "^x\\.[a-z][a-z0-9-]{0,23}\\.[a-z0-9.-]+$"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        }
+      },
+      "required": ["t"]
+    },
+    "hello": {
+      "description": "First message after connecting.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "hello"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "v": {
+          "description": "Major version of the API.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "engine": {
+          "description": "Version of the engine.",
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+        },
+        "limits": {
+          "description": "Largest program the device accepts.",
+          "type": "object",
+          "properties": {
+            "bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "rules": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "variables": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            }
+          },
+          "required": ["bytes", "rules", "steps", "depth", "variables"]
+        }
+      },
+      "required": ["t", "v", "engine", "limits"]
+    },
+    "manifest": {
+      "description": "The complete manifest; again after every change.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "manifest"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "manifest": {
+          "$ref": "manifest.schema.json"
+        }
+      },
+      "required": ["t", "manifest"]
+    },
+    "state": {
+      "description": "A value of a device changed.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "state"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "dev": {
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "key": {
+          "description": "online, motor, light, rgb, position, color, button, or a reading from the manifest.",
+          "$ref": "program.schema.json#/$defs/id"
+        },
+        "value": {
+          "type": ["string", "number", "boolean"]
+        }
+      },
+      "required": ["t", "dev", "key", "value"]
+    },
+    "run": {
+      "description": "Run state.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "run"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "state": {
+          "enum": ["running", "stopped"]
+        },
+        "program": {
+          "description": "Stored program that is running; missing if it was started from `data` or nothing runs.",
+          "$ref": "#/$defs/programId"
+        },
+        "rules": {
+          "$ref": "#/$defs/activeRules"
+        },
+        "failed": {
+          "$ref": "#/$defs/failedActions"
+        }
+      },
+      "required": ["t", "state", "rules", "failed"]
+    },
+    "programs": {
+      "description": "All stored programs.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "programs"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "programs": {
+          "type": "array",
+          "items": {
+            "description": "One entry.",
+            "type": "object",
+            "properties": {
+              "program": {
+                "$ref": "#/$defs/programId"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              }
+            },
+            "required": ["program"]
+          }
+        }
+      },
+      "required": ["t", "programs"]
+    },
+    "program": {
+      "description": "Answer to `program.get`.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "$ref": "#/$defs/programId"
+        },
+        "data": {
+          "$ref": "program.schema.json"
+        }
+      },
+      "required": ["t", "program", "data"]
+    },
+    "settings": {
+      "description": "Answer to `settings.get`; to every editor after a change.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "settings"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "settings": {
+          "$ref": "#/$defs/settingsData"
+        }
+      },
+      "required": ["t", "settings"]
+    },
+    "ok": {
+      "description": "The request was carried out.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "ok"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "description": "After `program.put`: the program it was stored as.",
+          "$ref": "#/$defs/programId"
+        }
+      },
+      "required": ["t", "id"]
+    },
+    "error": {
+      "description": "The request failed.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "error"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "msg": {
+          "description": "English text for adults.",
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/location"
+        }
+      },
+      "required": ["t", "code", "msg"]
+    },
+    "do": {
+      "description": "Execute one action now: the fields of the step plus `t`.",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "const": "do"
+            },
+            "id": {
+              "$ref": "#/$defs/requestId"
+            }
+          },
+          "required": ["t"]
+        },
+        {
+          "$ref": "program.schema.json#/$defs/immediateAction"
+        }
+      ]
+    },
+    "stop": {
+      "description": "Stop everything. Always allowed.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "stop"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        }
+      },
+      "required": ["t"]
+    },
+    "program.put": {
+      "description": "Check and store a program. Without `program` the device chooses a new one.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.put"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "$ref": "#/$defs/programId"
+        },
+        "data": {
+          "$ref": "program.schema.json"
+        }
+      },
+      "required": ["t", "id", "data"]
+    },
+    "program.get": {
+      "description": "Read a stored program.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.get"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "$ref": "#/$defs/programId"
+        }
+      },
+      "required": ["t", "id", "program"]
+    },
+    "program.delete": {
+      "description": "Delete a stored program.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.delete"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "$ref": "#/$defs/programId"
+        }
+      },
+      "required": ["t", "id", "program"]
+    },
+    "program.list": {
+      "description": "Ask for `programs`.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.list"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        }
+      },
+      "required": ["t", "id"]
+    },
+    "program.run": {
+      "description": "Start a stored program or, with `data`, one that is not stored.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.run"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "program": {
+          "$ref": "#/$defs/programId"
+        },
+        "data": {
+          "$ref": "program.schema.json"
+        }
+      },
+      "required": ["t"],
+      "oneOf": [
+        {
+          "required": ["program"]
+        },
+        {
+          "required": ["data"]
+        }
+      ]
+    },
+    "program.stop": {
+      "description": "End the running program, same effect as `stop`.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "program.stop"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        }
+      },
+      "required": ["t"]
+    },
+    "settings.get": {
+      "description": "Ask for `settings`.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "settings.get"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        }
+      },
+      "required": ["t", "id"]
+    },
+    "settings.set": {
+      "description": "Change the given settings, leave the others.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "settings.set"
+        },
+        "id": {
+          "$ref": "#/$defs/requestId"
+        },
+        "settings": {
+          "$ref": "#/$defs/settingsData"
+        }
+      },
+      "required": ["t", "id", "settings"]
+    },
+    "requestId": {
+      "description": "Chosen by the editor, repeated in the answer.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "programId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "path": {
+      "description": "Indices from the rule's `do` to the step; inside `if` the branch comes first: 0 = then, 1 = else.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "location": {
+      "description": "Where the problem is.",
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "field": {
+          "description": "Field of the step, trigger, rule or program.",
+          "type": "string"
+        },
+        "device": {
+          "description": "Index in the manifest's `devices`, for manifest errors.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "activeRules": {
+      "description": "Running rules in program order with the step each one is at.",
+      "type": "array",
+      "items": {
+        "description": "One running rule.",
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "required": ["rule", "path"]
+      }
+    },
+    "failedActions": {
+      "description": "Per device its latest failed action, until an action on it succeeds or a program starts.",
+      "type": "array",
+      "items": {
+        "description": "One failed action; without rule and path if it came from stopping.",
+        "type": "object",
+        "properties": {
+          "dev": {
+            "$ref": "program.schema.json#/$defs/id"
+          },
+          "rule": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "required": ["dev"]
+      }
+    },
+    "errorCode": {
+      "anyOf": [
+        {
+          "enum": [
+            "bad-json",
+            "bad-message",
+            "bad-version",
+            "bad-field",
+            "too-large",
+            "too-many-rules",
+            "too-many-steps",
+            "too-many-variables",
+            "too-deep",
+            "unknown-op",
+            "unknown-trigger",
+            "unknown-role",
+            "ambiguous-role",
+            "missing-capability",
+            "unknown-value",
+            "out-of-range",
+            "duplicate-name",
+            "unsupported-level",
+            "busy",
+            "not-found",
+            "storage-full",
+            "failed"
+          ]
+        },
+        {
+          "description": "Code of the embedding project.",
+          "type": "string",
+          "pattern": "^x\\."
+        }
+      ]
+    },
+    "settingsData": {
+      "description": "Settings.",
+      "type": "object",
+      "properties": {
+        "level": {
+          "description": "Selected level, at most `maxLevel`.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "lang": {
+          "enum": ["de", "en"]
+        },
+        "durations": {
+          "$ref": "manifest.schema.json#/properties/durations"
+        },
+        "devices": {
+          "description": "Symbol values per role.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "program.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "description": "Symbol values of one device.",
+            "type": "object",
+            "properties": {
+              "speeds": {
+                "$ref": "manifest.schema.json#/$defs/speeds"
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "levels": {
+                "$ref": "manifest.schema.json#/$defs/light/properties/levels"
+              },
+              "positions": {
+                "description": "Position name to value; each value lies between `min` and `max`.",
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "$ref": "program.schema.json#/$defs/id"
+                },
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              },
+              "near": {
+                "type": "number"
+              },
+              "far": {
+                "type": "number"
+              }
+            },
+            "required": []
+          }
+        }
+      },
+      "required": []
+    }
+  }
+}

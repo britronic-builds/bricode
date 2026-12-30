@@ -1,0 +1,18 @@
+{
+  "description": "Only a colour sensor can report that it sees no colour.",
+  "kind": "vector",
+  "document": {
+    "v": 1,
+    "description": "Only a colour sensor can report that it sees no colour.",
+    "manifest": "train",
+    "program": { "v": 1, "level": 1, "rules": [] },
+    "events": [{ "at": 0, "type": "color", "dev": "train1", "color": "none" }],
+    "until": 0,
+    "expect": { "actions": [], "run": [{ "at": 0, "state": "stopped", "rules": [] }] }
+  },
+  "expect": {
+    "by": "rule",
+    "code": "bad-vector",
+    "message": "event does not match the manifest: {\"at\":0,\"type\":\"color\",\"dev\":\"train1\",\"color\":\"none\"}"
+  }
+}

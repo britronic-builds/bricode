@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "description": "An action that failed has no minimum time; the one before it keeps its own.",
+  "manifest": "train",
+  "program": {
+    "v": 1,
+    "level": 1,
+    "rules": [
+      {
+        "when": {
+          "type": "start"
+        },
+        "do": [
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow"
+          },
+          {
+            "op": "motor.stop",
+            "dev": "train1"
+          },
+          {
+            "op": "motor.run",
+            "dev": "train1",
+            "speed": "slow",
+            "dir": "rev"
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": 0,
+      "type": "fail",
+      "dev": "train1",
+      "fail": true
+    }
+  ],
+  "until": 0,
+  "expect": {
+    "actions": [
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": 30,
+        "ok": false
+      },
+      {
+        "at": 0,
+        "op": "motor.stop",
+        "dev": "train1",
+        "ok": false
+      },
+      {
+        "at": 0,
+        "op": "motor.run",
+        "dev": "train1",
+        "speed": -30,
+        "ok": false
+      }
+    ],
+    "run": [
+      {
+        "at": 0,
+        "state": "stopped",
+        "rules": [],
+        "failed": [
+          {
+            "dev": "train1",
+            "rule": 0,
+            "path": [2]
+          }
+        ]
+      }
+    ]
+  }
+}
