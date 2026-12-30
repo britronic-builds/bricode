@@ -282,6 +282,21 @@ test("a button pressed on the device shows which row it belongs to", async ({ pa
   await expect(head(page, 1)).not.toHaveClass(/bc-flash/);
 });
 
+test("which button is meant stays recognizable while the remote control is off", async ({
+  page,
+}) => {
+  await openRows(page);
+  await shelfTile(page, "remote-a-plus").tap();
+  const sign = head(page, 1).locator(".bc-off");
+  await expect(sign).toBeHidden();
+  await emulate(page, { t: "state", dev: "remote1", key: "online", value: false });
+  await expect(sign).toBeVisible();
+  await expect(head(page, 1).locator("> .bc-picture")).toHaveCSS("opacity", "1");
+  await expect(head(page, 0).locator(".bc-off")).toHaveCount(0);
+  await emulate(page, { t: "state", dev: "remote1", key: "online", value: true });
+  await expect(sign).toBeHidden();
+});
+
 test("clearing takes all rows away, one more tap brings them back", async ({ page }) => {
   await openRows(page);
   await shelfTile(page, "remote-a-plus").tap();

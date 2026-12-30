@@ -95,7 +95,6 @@ for (const [width, height] of SIZES) {
       await expect(page.locator(".bc-stack")).toHaveCount(6);
       expect(await cutOff(page, ".bc-line > *, .bc-stack > *", ".bc-rows")).toEqual([]);
       await expect(() => expectLargeTargets(page.locator("button"))).toPass();
-      if (process.env.SHOT) await page.screenshot({ path: `/tmp/st-${width}x${height}.png` });
     });
   });
 }

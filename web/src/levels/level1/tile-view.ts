@@ -29,6 +29,10 @@ export function fillTile(
     element.append(h("span", { class: "bc-values" }, ...look.values.map(image)));
   }
   if (owner) element.append(h("span", { class: "bc-who" }, image(owner)));
+  // Only visible while the device is not reachable.
+  if (device) {
+    element.append(h("span", { class: "bc-off" }, image({ picture: icons.get("offline") })));
+  }
   const name = device ? icons.device(device).text : undefined;
   element.setAttribute("aria-label", name ? `${name}: ${text}` : text);
   if (device) element.dataset.dev = device.role;

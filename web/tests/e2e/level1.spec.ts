@@ -412,12 +412,16 @@ test("tiles that several devices have show which one is meant", async ({ page })
   expect((await steps(page)).map(({ dev }) => dev)).toEqual(["chain1", "lamp1", "star1"]);
 });
 
-test("tiles of a device that is offline are pale and are not tried", async ({ page }) => {
+test("tiles of a device that is offline get a sign and are not tried", async ({ page }) => {
   await openChain(page, "lights");
   const sound = shelfTile(page, "note");
-  await expect(sound).toHaveClass(/bc-offline/);
+  await expect(sound.locator(".bc-off")).toBeVisible();
   await sound.tap();
-  await expect(chainTiles(page).first()).toHaveClass(/bc-offline/);
+  const tile = chainTiles(page).first();
+  await expect(tile.locator(".bc-off")).toBeVisible();
+  // What the tile does stays readable.
+  await expect(tile.locator("> .bc-picture")).toHaveCSS("opacity", "1");
+  await expect(shelfTile(page, "time-short").locator(".bc-off")).toHaveCount(0);
   expect(await sentMessages(page)).toEqual([]);
 });
 

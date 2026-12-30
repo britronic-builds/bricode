@@ -70,6 +70,7 @@
 | K66 | 2026-12-30 | Levels 1 and 2 share the six places. Level 1 shows a program that it cannot build pale and only starts it. The tablet now keeps rows instead of one chain; what it kept before is still read | A place is one die on the tablet and on the device, whatever level built it. Two sets of places would need two sets of pictures. An update of the device can delete its programs, then the copy on the tablet is all there is. |
 | K67 | 2026-12-30 | Level 0 leaves out devices that have nothing but buttons. A pressed button makes the matching triggers of level 2 flash instead | There is nothing to try out, and on small tablets the card pushed tiles of other devices out of view (K63). While building a row it helps to see which button is which. |
 | K68 | 2026-12-30 | Level 2 has the button for the view with stacks (K64), too. It applies to all rows, and the tablet keeps one choice for levels 1 and 2. In a row, tiles stand side by side from three in a stack on, not from four | Feedback of the first user, who missed the view there. Several rows on the screen leave less height for each. |
+| K69 | 2026-12-30 | On levels 1 and 2 a tile whose device is not reachable keeps its full colours and gets a small sign (unplugged) in the corner, instead of being faded. The cards of level 0 still fade | Feedback of the first user: on the faded trigger one could hardly see which button of the remote control was meant. A program has to stay readable while a device is off, and remote controls switch themselves off after a while. |
 
 ## Open questions
 

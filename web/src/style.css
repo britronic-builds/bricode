@@ -383,7 +383,8 @@ body:has(> .bricode) {
   width: var(--tile);
   height: var(--tile);
 }
-.bc-offline > :not(.bc-notice) {
+/* A tile of a program stays readable and only gets a sign, see .bc-off. */
+.bc-offline:not(.bc-tile) > :not(.bc-notice) {
   opacity: 0.3;
   filter: grayscale(0.7);
 }
@@ -661,6 +662,31 @@ body:has(> .bricode) {
   border: 3px solid var(--ink);
   border-radius: 50%;
   background: #dfe9ee;
+}
+/* The device of this tile is not reachable: a sign instead of fading the picture, because which
+   button or which colour is meant has to stay recognizable. */
+.bc-off {
+  display: none;
+  position: absolute;
+  left: -8px;
+  bottom: -8px;
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #ffe0b2;
+}
+.bc-tile.bc-offline > .bc-off {
+  display: block;
+}
+/* On the broad edge: the buttons of a remote control reach into every corner of the picture. */
+.bc-when > .bc-off {
+  left: -25px;
+  bottom: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  padding: 2px;
 }
 /* On the shelf the group already says it. */
 .bc-shelf .bc-who {

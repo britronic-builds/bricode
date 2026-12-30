@@ -87,7 +87,7 @@ sends it again.
 | `devices[].role` | role, unique; `dev` in the program refers to it. Stays the same when hardware is exchanged |
 | `devices[].name` | display name, only for the parent area and reading aloud |
 | `devices[].icon` | picture from the icon set; if it is missing, the picture of the first capability applies |
-| `devices[].online` | whether the device can be reached right now (default yes); otherwise the editor shows the tile pale |
+| `devices[].online` | whether the device can be reached right now (default yes); otherwise the editor marks its tiles |
 | `devices[].caps` | capabilities with their selectable values |
 | `durations` | symbolic values for durations in seconds: `short`, `medium`, `long`, all three. If the field is missing: 1, 3, 5 |
 
