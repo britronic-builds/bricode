@@ -11,6 +11,8 @@ selectable age level that grows with the child. ScratchJr moves characters on th
 BriCode controls a real device. The block-based editor is a web page that the device can
 serve without internet or an account.
 
+![The editor on a tablet: a chain of picture tiles above, the tiles to choose from below](docs/images/level1/drive.png)
+
 BriCode is not tied to one product. A device describes what it has (motors, lights,
 sensors, buttons) and the editor builds the matching tiles. Programs run on the device,
 not in the browser.
@@ -23,6 +25,9 @@ not in the browser.
 
 First user: [BriNode](https://github.com/britronic-builds/brinode), which controls LEGO
 trains with an M5Stack.
+
+LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this
+project.
 
 Status: the contracts in [spec/](spec/README.md) are defined. The engine runs programs of
 levels 1 and 2. The editor ([web/](web/README.md)) has level 0 (direct control without

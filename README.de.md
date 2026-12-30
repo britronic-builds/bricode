@@ -11,6 +11,8 @@ und eine wählbare Altersstufe, die mit dem Kind mitwächst. ScratchJr bewegt Fi
 Bildschirm, BriCode steuert ein echtes Gerät. Der Editor ist eine Webseite, die das Gerät
 ohne Internet und ohne Konto ausliefern kann.
 
+![Der Editor auf einem Tablet: oben eine Kette aus Bildkacheln, unten die Kacheln zur Auswahl](docs/images/level1/drive.png)
+
 BriCode ist an kein Produkt gebunden. Ein Gerät beschreibt, was es hat (Motoren, Lichter,
 Sensoren, Tasten), und der Editor baut die passenden Kacheln. Programme laufen auf dem
 Gerät, nicht im Browser.
@@ -26,6 +28,9 @@ Englisch.
 
 Erster Nutzer: [BriNode](https://github.com/britronic-builds/brinode), das LEGO-Züge mit
 einem M5Stack steuert.
+
+LEGO® ist eine Marke der LEGO Gruppe, die dieses Projekt weder sponsert noch autorisiert
+oder unterstützt.
 
 Stand: Die Verträge in [spec/](spec/README.md) sind festgelegt. Die Engine führt Programme
 der Stufen 1 und 2 aus. Der Editor ([web/](web/README.md)) hat Stufe 0 (direkte Steuerung
