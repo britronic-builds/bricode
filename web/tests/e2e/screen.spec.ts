@@ -80,6 +80,23 @@ for (const [width, height] of SIZES) {
       expect(await cutOff(page, ".bc-places > *:not([hidden])", ".bc-places")).toEqual([]);
       await expect(() => expectLargeTargets(page.locator("button"))).toPass();
     });
+
+    test("when-then: two rows with stacks without scrolling", async ({ page }) => {
+      test.skip(height < 700, "only one row with a stack fits here, the others are scrolled to");
+      await setLevel(page, 2);
+      await openEditor(page, "railway");
+      const tile = (icon: string) =>
+        page.locator(`.bc-shelf .bc-tile:has(> .bc-picture [data-icon$="/${icon}"])`).first();
+      const row = ["motor-fwd", "color-red", "sound-horn", "time-short", "motor-stop"];
+      await page.locator(".bc-view").tap();
+      for (const icon of row) await tile(icon).tap();
+      await page.locator(".bc-triggers .bc-tile").last().tap();
+      for (const icon of row) await tile(icon).tap();
+      await expect(page.locator(".bc-stack")).toHaveCount(6);
+      expect(await cutOff(page, ".bc-line > *, .bc-stack > *", ".bc-rows")).toEqual([]);
+      await expect(() => expectLargeTargets(page.locator("button"))).toPass();
+      if (process.env.SHOT) await page.screenshot({ path: `/tmp/st-${width}x${height}.png` });
+    });
   });
 }
 

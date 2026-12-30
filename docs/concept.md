@@ -121,7 +121,7 @@ The triggers lie on the shelf, on a green group with a broad edge on the left. T
 adds a row, dragging one puts the row between others. In the row, a tap on the trigger goes
 through its forms (the buttons of a remote control, the colours); dragging it moves the row or
 throws it away. The chosen row has a dark frame: it gets the tiles tapped on the shelf. Every
-row has its own repeat arrow.
+row has its own repeat arrow. The button for the view with stacks applies to all rows.
 
 A large green flag above the places starts all rows. Rows with a start flag begin at once, all
 at the same time; the others blink until their trigger fires. A button pressed on the device

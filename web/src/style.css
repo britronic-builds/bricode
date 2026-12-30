@@ -561,6 +561,8 @@ body:has(> .bricode) {
   width: var(--chain-tile);
   height: var(--chain-tile);
 }
+/* With several rows on the screen there is less height: side by side from three on. */
+.bc-line > .bc-stack:has(> :nth-child(3)),
 .bc-stack:has(> :nth-child(4)) {
   grid-template-columns: auto auto;
 }
@@ -568,6 +570,16 @@ body:has(> .bricode) {
   padding: 12px;
   border-radius: 28px;
   background: #cfdde4;
+}
+/* Two rows of stacks still fit on a tablet of 1024 x 768. */
+.bc-rows.bc-many > .bc-line.bc-stacked {
+  padding-block: 6px;
+}
+.bc-many > .bc-line > .bc-stack {
+  gap: 6px;
+}
+.bc-many > .bc-line > .bc-stack:has(> :nth-child(2)) {
+  padding: 6px 12px;
 }
 /* Its only tile is being dragged. */
 .bc-stack:has(> [hidden]:only-child) {

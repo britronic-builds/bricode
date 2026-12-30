@@ -158,6 +158,60 @@ test("dragging moves tiles between rows and throws them away", async ({ page }) 
   await expect(page.locator(".bc-gap, .bc-ghost")).toHaveCount(0);
 });
 
+test("what happens at the same time can be stacked in every row", async ({ page }) => {
+  await openRows(page);
+  for (const icon of ["motor-fwd", "sound-horn", "time-short"]) await shelfTile(page, icon).tap();
+  await shelfTile(page, "remote-a-plus").tap();
+  for (const icon of ["motor-stop", "sound-horn"]) await shelfTile(page, icon).tap();
+  const before = await steps(page);
+  /** How many tiles the stacks of every row have. */
+  const stacks = () =>
+    lines(page).evaluateAll((all) =>
+      all.map((row) =>
+        [...row.querySelectorAll(".bc-stack")].map(
+          (stack) => stack.querySelectorAll("[data-step]").length,
+        ),
+      ),
+    );
+  expect(await stacks()).toEqual([[], []]);
+
+  await page.locator(".bc-view").tap();
+  expect(await stacks()).toEqual([[2, 1], [2]]);
+  expect(await steps(page)).toEqual(before);
+  expect(await visibleTexts(page)).toEqual([]);
+
+  // From the shelf onto the last tile of the first row: it acts right after the pause.
+  const shelf = await center(shelfTile(page, "motor-stop"));
+  const wait = await center(tiles(page, 0).nth(2));
+  await drag(page, shelf, { x: wait.x + 20, y: wait.y });
+  expect(await steps(page)).toEqual([
+    [FORWARD, HORN, WAIT, HALT],
+    [HALT, HORN],
+  ]);
+  expect(await stacks()).toEqual([[2, 1, 1], [2]]);
+
+  // The horn of the second row joins that stack.
+  const last = await center(tiles(page, 0).nth(3));
+  await drag(page, await center(tiles(page, 1).nth(1)), { x: last.x + 10, y: last.y }, async () => {
+    await expect(lines(page).nth(0).locator(".bc-stack > .bc-gap")).toBeVisible();
+  });
+  expect(await steps(page)).toEqual([[FORWARD, HORN, WAIT, HALT, HORN], [HALT]]);
+  expect(await stacks()).toEqual([[2, 1, 2], [1]]);
+
+  // The light is right in this view, too, and the tablet remembers it.
+  await expect(async () => {
+    // The browser makes no click of a tap that comes right after dragging.
+    await run(page).tap();
+    await expect(run(page)).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass();
+  await emulate(page, running({ rule: 0, path: [2] }));
+  await expect(tiles(page, 0).nth(2)).toHaveClass(/bc-active/);
+  await page.reload();
+  await expect.poll(stacks).toEqual([[2, 1, 2], [1]]);
+  await page.locator(".bc-view").tap();
+  expect(await stacks()).toEqual([[], []]);
+});
+
 test("dragging a trigger adds, moves and removes a row", async ({ page }) => {
   await openRows(page);
   await shelfTile(page, "time-short").tap();

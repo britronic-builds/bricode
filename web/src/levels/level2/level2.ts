@@ -6,6 +6,7 @@ import {
   type ChainCount,
   type Row,
   type Run,
+  type Step,
 } from "../../core";
 import { h, replay, setChildren } from "../../ui/dom";
 import { onResize, tileSizes } from "../../ui/fit";
@@ -15,6 +16,7 @@ import { createDrive } from "../level1/drive";
 import { createPlaceBar } from "../level1/place-bar";
 import { Places, programOf } from "../level1/places";
 import { RowLight } from "../level1/row-light";
+import { createStack, createViewButton, DropRow, inStacks, type RowTile } from "../level1/stacks";
 import type { StoredProgram, StoredRow } from "../level1/storage";
 import { createShelf, fillStep, fillTile, fitShelf, TIGHT } from "../level1/tile-view";
 import {
@@ -42,10 +44,9 @@ const SHELF_SHARE = 0.42;
 const SNAP = 24;
 
 /** One tile of a row. */
-interface Item {
+interface Item extends RowTile {
   kind: Kind;
   index: number;
-  element: HTMLElement;
   /** Steps in front of this one whose device is missing at the moment. They are only kept. */
   lost: unknown[];
 }
@@ -74,6 +75,7 @@ interface Target {
 
 const variantOf = ({ kind, index }: Pick<Item, "kind" | "index">) =>
   kind.variants[index] as Variant;
+const stepsOf = (items: readonly Item[]) => items.map((item) => variantOf(item).step);
 const triggerOf = ({ trigger: { kind, index } }: Line) => kind.variants[index] as TriggerVariant;
 const isStartLine = (line: Line) => triggerOf(line).when.type === "start";
 const isWhole = ({ items, lostAtEnd }: Line) =>
@@ -113,12 +115,27 @@ export function createLevel2(context: LevelContext): LevelView {
     image({ picture: icons.get("start") }),
   );
   run.addEventListener("click", () => start(run));
+  // One after the other, or what happens at the same time on top of each other.
+  const view = createViewButton({ places, icons, say }, () => {
+    dragger.cancel();
+    lines.forEach(arrange);
+    fitRows();
+  });
+
+  /** Brings the tiles of a row in line with its items. Tiles that are in place do not move. */
+  function arrange({ element, head, items, arrow }: Line): void {
+    element.classList.toggle("bc-stacked", places.stacked);
+    const tiles = places.stacked
+      ? inStacks(items, stepsOf(items), manifest)
+      : items.map((item) => item.element);
+    setChildren(element, [head, ...tiles, arrow]);
+  }
 
   /** The rows as they are on the screen. */
   const rows = (): Row[] =>
     lines.map((line) => ({
       when: triggerOf(line).when,
-      steps: line.items.map((item) => variantOf(item).step),
+      steps: stepsOf(line.items),
       count: line.count,
     }));
 
@@ -152,9 +169,8 @@ export function createLevel2(context: LevelContext): LevelView {
       lines.map(({ element }) => element),
     );
     for (const line of lines) {
-      const { element, head, items, arrow } = line;
-      setChildren(element, [head, ...items.map((item) => item.element), arrow]);
-      element.classList.toggle("bc-current", line === current);
+      arrange(line);
+      line.element.classList.toggle("bc-current", line === current);
     }
     fitRows();
     if (save) {
@@ -288,7 +304,7 @@ export function createLevel2(context: LevelContext): LevelView {
   /** A tile of a row: a tap shows its next variant, dragging moves it or throws it away. */
   function createItem(kind: Kind, index: number): Item {
     const element = h("button", { type: "button", class: "bc-tile" });
-    const item: Item = { kind, index, element, lost: [] };
+    const item: Item = { kind, index, element, lost: [], stack: createStack() };
     fillStep(element, kind, variantOf(item), icons);
     const remove = () => {
       takeOut(item);
@@ -316,7 +332,7 @@ export function createLevel2(context: LevelContext): LevelView {
       start() {
         bin.hidden = false;
         element.hidden = true;
-        beginDrop(item);
+        beginDrop(variantOf(item).step, item);
         return true;
       },
       move(x, y) {
@@ -357,20 +373,21 @@ export function createLevel2(context: LevelContext): LevelView {
     changed();
   }
 
-  // Dropping. The places are measured once: the gap moves the tiles, and measuring again would
-  // make it jump back and forth.
+  // Dropping
 
-  let measured: { line: Line; box: DOMRect; items: Item[]; boxes: DOMRect[] }[] = [];
+  let measured: { line: Line; top: number; row: DropRow }[] = [];
+  let dropped: Step;
 
-  /** Measures the tiles that a dragged one can be dropped between. */
-  function beginDrop(dragged?: Item): void {
+  /** Measures the tiles that one with this step can be dropped between. */
+  function beginDrop(step: Step, dragged?: Item): void {
+    dropped = step;
     measured = lines.map((line) => {
+      const { element, head } = line;
       const items = line.items.filter((item) => item !== dragged);
       return {
         line,
-        box: line.element.getBoundingClientRect(),
-        items,
-        boxes: items.map(({ element }) => element.getBoundingClientRect()),
+        top: element.getBoundingClientRect().top,
+        row: new DropRow(element, head, items, stepsOf(items), manifest),
       };
     });
   }
@@ -383,17 +400,14 @@ export function createLevel2(context: LevelContext): LevelView {
   /** Shows where the tile would go; undefined if it is not over the rows. */
   function showDrop(x: number, y: number): Target | undefined {
     // Between two rows the upper one counts, below the last one the last.
-    const row = measured.filter(({ box }) => box.top <= y).at(-1) ?? measured[0];
-    if (!row || !isOverRows(x, y)) {
+    const over = measured.filter(({ top }) => top <= y).at(-1) ?? measured[0];
+    if (!over || !isOverRows(x, y)) {
       gap.remove();
       return undefined;
     }
-    const { line, items, boxes } = row;
-    const index = boxes.filter(
-      ({ left, right, top, bottom }) => bottom < y || (top <= y && (left + right) / 2 < x),
-    ).length;
-    const before = items[index - 1]?.element ?? line.head;
-    if (before.nextElementSibling !== gap) before.after(gap);
+    const { line, row } = over;
+    const index = row.indexAt(x, y);
+    row.showGap(gap, index, dropped, places.stacked);
     return { line, index };
   }
 
@@ -483,7 +497,7 @@ export function createLevel2(context: LevelContext): LevelView {
       },
       start() {
         if (!hasRoom(current, variant)) return false;
-        beginDrop();
+        beginDrop(variant.step);
         return true;
       },
       move: (x, y) => void showDrop(x, y),
@@ -605,7 +619,7 @@ export function createLevel2(context: LevelContext): LevelView {
   const element = h(
     "div",
     { class: "bc-level1 bc-level2" },
-    h("div", { class: "bc-places" }, run, ...placeBar.places, placeBar.clear),
+    h("div", { class: "bc-places" }, run, ...placeBar.places, view, placeBar.clear),
     area,
     h("div", { class: "bc-lower" }, shelf, bin),
   );

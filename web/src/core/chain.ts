@@ -74,7 +74,7 @@ export function chainIndex(
 
 /** Whether a step can be the active one for a while: waiting, or an action that ends with an event. */
 export function takesTime(step: Step | undefined, manifest: Manifest): boolean {
-  if (step?.op !== "act") return step?.op === "wait";
+  if (step?.op !== "act") return step?.op === "wait" || step?.op === "wait.until";
   const { dev, name } = step;
   return manifest.devices.some(
     ({ role, caps }) =>

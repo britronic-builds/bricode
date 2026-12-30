@@ -109,6 +109,12 @@ describe("steps that act at the same time", () => {
     expect(simultaneous([run, stop, red], manifest)).toEqual([[0], [1, 2]]);
   });
 
+  test("waiting for a trigger takes time", () => {
+    const until: Step = { op: "wait.until", until: { type: "near", dev: "distance1" } };
+    expect(takesTime(until, manifest)).toBe(true);
+    expect(simultaneous([run, until, red, stop], manifest)).toEqual([[0], [1], [2, 3]]);
+  });
+
   test("the time an earlier command still has counts across groups", () => {
     const slow = structuredClone(manifest);
     const rgb = slow.devices.find(({ role }) => role === "lamp1")?.caps.rgb;

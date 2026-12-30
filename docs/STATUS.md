@@ -8,7 +8,7 @@
 | KB-04 | done | Web skeleton (TypeScript, Vite), `core` with generated types and rules, `WebSocketRuntime`, `FakeRuntime`, `RecordedRuntime`, base icon set, example icon set for a train, level 0, parent area, development page | Tested with Chromium only |
 | KB-05 | open | | |
 | KB-06 | done | Picture chain: shelf from the manifest, tapping and dragging, repeating, trying out, start, lit tile, six places stored on the device (K53), recording of what was driven by hand (K59), clearing a whole chain and bringing it back (K61), sounds in the driving bar (K62), arrangement that fits the screen (K63), view with stacks for what happens at the same time (K64) | Tested with Chromium only |
-| KB-07 | done | Level 2: rows with triggers from the manifest, waiting for a trigger, positions, stop as a tile, places shared with level 1 (K65 to K67) | Repeat bracket and keypad for numbers (KB-10); tested with Chromium only |
+| KB-07 | done | Level 2: rows with triggers from the manifest, waiting for a trigger, positions, stop as a tile, places shared with level 1 (K65 to K67), view with stacks (K68) | Repeat bracket and keypad for numbers (KB-10); tested with Chromium only |
 | KB-08 | open | | |
 | KB-09 | open | | |
 | KB-10 | open | | |
