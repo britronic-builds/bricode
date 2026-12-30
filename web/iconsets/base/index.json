@@ -378,6 +378,16 @@
       "de": "merken",
       "en": "remember"
     },
+    "view-row": {
+      "file": "view-row.svg",
+      "de": "alles nacheinander zeigen",
+      "en": "show one after the other"
+    },
+    "view-stacks": {
+      "file": "view-stacks.svg",
+      "de": "zeigen, was gleichzeitig passiert",
+      "en": "show what happens at the same time"
+    },
     "wait": {
       "file": "wait.svg",
       "de": "warten",

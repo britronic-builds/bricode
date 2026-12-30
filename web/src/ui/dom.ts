@@ -15,6 +15,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** Like `replaceChildren`, but children that stay in place are not touched: animations go on. */
+export function setChildren(parent: HTMLElement, children: readonly HTMLElement[]): void {
+  for (const child of [...parent.children]) {
+    if (!children.includes(child as HTMLElement)) child.remove();
+  }
+  children.forEach((child, index) => {
+    const there = parent.children[index];
+    if (there !== child) parent.insertBefore(child, there ?? null);
+  });
+}
+
 /** Starts a CSS animation class again, even if it is still running. */
 export function replay(element: HTMLElement, name: string): void {
   element.classList.remove(name);

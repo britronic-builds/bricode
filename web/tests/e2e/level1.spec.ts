@@ -228,6 +228,62 @@ test("dragging inserts, moves and throws away", async ({ page }) => {
   await expect(bin).toBeHidden();
 });
 
+test("what happens at the same time can be shown on top of each other", async ({ page }) => {
+  await openChain(page, "train");
+  const icons = ["motor-fwd", "color-red", "time-short", "motor-stop"];
+  for (const icon of icons) await shelfTile(page, icon).tap();
+  const before = await steps(page);
+  const stacks = () =>
+    page
+      .locator(".bc-stack")
+      .evaluateAll((all) => all.map((stack) => stack.querySelectorAll("[data-step]").length));
+  expect(await stacks()).toEqual([]);
+
+  const view = page.locator(".bc-view");
+  await view.tap();
+  expect(await stacks()).toEqual([2, 1, 1]);
+  expect(await steps(page)).toEqual(before);
+  expect(await visibleTexts(page)).toEqual([]);
+  // A tile that was just tapped is smaller for a moment.
+  await expect(() => expectLargeTargets(page.locator("button"))).toPass();
+  const [first, second] = [
+    await center(chainTiles(page).nth(0)),
+    await center(chainTiles(page).nth(1)),
+  ];
+  expect(second.x).toBeCloseTo(first.x, 0);
+  expect(second.y).toBeGreaterThan(first.y);
+
+  // Onto the last tile: the gap is in its stack, because both act at the same time.
+  const horn = await center(shelfTile(page, "sound-horn"));
+  const last = await center(chainTiles(page).nth(3));
+  await drag(page, horn, { x: last.x + 10, y: last.y }, async () => {
+    await expect(page.locator(".bc-stack > .bc-gap")).toBeVisible();
+  });
+  expect(await steps(page)).toEqual([...before, HORN]);
+  expect(await stacks()).toEqual([2, 1, 2]);
+
+  // A second command for the motor cannot act together with the first: a stack of its own.
+  const stop = await center(shelfTile(page, "motor-stop"));
+  const top = await center(chainTiles(page).nth(0));
+  await drag(page, stop, { x: top.x - 10, y: top.y }, async () => {
+    await expect(page.locator(".bc-chain > .bc-gap")).toBeVisible();
+  });
+  expect(await steps(page)).toEqual([HALT, ...before, HORN]);
+  expect(await stacks()).toEqual([1, 2, 1, 2]);
+
+  // Out of a stack into the bin.
+  await drag(page, await center(chainTiles(page).nth(2)), horn);
+  expect(await stacks()).toEqual([1, 1, 1, 2]);
+
+  // The tablet remembers the view, and one tap leads back.
+  await page.reload();
+  await expect.poll(stacks).toEqual([1, 1, 1, 2]);
+  const kept = await steps(page);
+  await view.tap();
+  expect(await stacks()).toEqual([]);
+  expect(await steps(page)).toEqual(kept);
+});
+
 test("a new manifest during a drag leaves nothing behind", async ({ page }) => {
   await openChain(page, "train");
   await shelfTile(page, "time-short").tap();

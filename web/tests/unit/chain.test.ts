@@ -5,9 +5,11 @@ import {
   finishProgram,
   LIMITS,
   runAtOnce,
+  simultaneous,
   stepsBetween,
   takesTime,
   type Chain,
+  type Manifest,
   type Program,
   type Step,
 } from "../../src/core";
@@ -76,6 +78,77 @@ describe("picture chain", () => {
     const lamp = changed.devices.find(({ role }) => role === "lamp1");
     if (lamp) lamp.caps.custom = { actions: [{ name: "signal", changes: "rgb" }] };
     expect(runAtOnce([red, signal], changed)).toBe(false);
+  });
+});
+
+interface Vector {
+  /** The whole manifest, or the name of an example. */
+  manifest: Manifest | string;
+  program: Program;
+  events?: unknown[];
+  expect: { actions: ({ at: number; ok?: boolean } & Record<string, unknown>)[] };
+}
+
+describe("steps that act at the same time", () => {
+  const manifest = manifestOf("train");
+  const run: Step = { op: "motor.run", dev: "train1", speed: "slow" };
+  const stop: Step = { op: "motor.stop", dev: "train1" };
+  const red: Step = { op: "rgb.set", dev: "lamp1", color: "red" };
+  const wait: Step = { op: "wait", time: "short" };
+
+  test("are grouped up to the next step that takes time", () => {
+    expect(simultaneous([], manifest)).toEqual([]);
+    expect(simultaneous([run, red, wait, wait, stop, red], manifest)).toEqual([
+      [0, 1],
+      [2],
+      [3],
+      [4, 5],
+    ]);
+    expect(simultaneous([run, stop, red], manifest)).toEqual([[0], [1, 2]]);
+  });
+
+  test("the time an earlier command still has counts across groups", () => {
+    const slow = structuredClone(manifest);
+    const rgb = slow.devices.find(({ role }) => role === "lamp1")?.caps.rgb;
+    if (rgb) rgb.hold = 2;
+    expect(simultaneous([run, red, stop, red], manifest)).toEqual([
+      [0, 1],
+      [2, 3],
+    ]);
+    expect(simultaneous([run, red, stop, red], slow)).toEqual([[0, 1], [2], [3]]);
+  });
+
+  // The engine is checked against the same vectors.
+  const vectors = readAll<Vector>("vectors", "level1").filter(({ data }) => {
+    const [rule] = data.program.rules;
+    const steps = rule?.do ?? [];
+    return (
+      !data.events?.length &&
+      steps.length > 1 &&
+      steps.every((step) => step.op === "wait" || ("dev" in step && step.dev !== undefined)) &&
+      data.expect.actions.length === steps.filter(({ op }) => op !== "wait").length &&
+      data.expect.actions.every(({ ok }) => ok !== false)
+    );
+  });
+  test("there are vectors to compare with", () => {
+    expect(vectors.length).toBeGreaterThan(3);
+  });
+  test.each(vectors.map((it) => [it.name, it.data] as const))("%s", (_, data) => {
+    const { manifest: it } = data;
+    const manifest = typeof it === "string" ? manifestOf(it) : it;
+    const steps = data.program.rules[0]?.do ?? [];
+    const times: number[] = [];
+    for (const group of simultaneous(steps, manifest)) {
+      const acting = group.filter((index) => steps[index]?.op !== "wait");
+      const at = acting.map((index) => {
+        const before = steps.slice(0, index).filter(({ op }) => op !== "wait").length;
+        return data.expect.actions[before]?.at;
+      });
+      expect(new Set(at).size).toBeLessThanOrEqual(1);
+      if (at[0] !== undefined) times.push(at[0]);
+    }
+    // Different groups act at different times, one after the other.
+    expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
   });
 });
 
