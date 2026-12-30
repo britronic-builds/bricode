@@ -3,13 +3,6 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-
-- Editor level 1: a button switches to a view in which tiles that act at the same time stand on
-  top of each other. The program stays the same. New pictures `view-row` and `view-stacks`.
-
 ## [0.1.0] - 2026-12-30
 
 First release. "Changed" refers to development builds that were called `kidblocks`.
@@ -67,3 +60,5 @@ First release. "Changed" refers to development builds that were called `kidblock
 - Runtime API: the state `rgb` is `none` while a light shows several colors at once.
 - Example icon set `example-train` and manifest `station`: lamps that pulse, run along and shine like a
   rainbow.
+- Editor level 1: a button switches to a view in which tiles that act at the same time stand on
+  top of each other. The program stays the same. New pictures `view-row` and `view-stacks`.
