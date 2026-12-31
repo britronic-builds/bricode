@@ -9,6 +9,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 - Editor level 0 leaves out devices that have nothing but buttons.
 - Editor level 1: tiles of a device that is not reachable keep their colours and get a small sign.
+- Moving the speed slider no longer draws the page below the knob again, which left lines on a
+  Fire tablet.
 
 ### Added
 
