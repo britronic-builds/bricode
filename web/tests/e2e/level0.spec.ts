@@ -302,6 +302,29 @@ test.describe("speed slider", () => {
     await expect.poll(() => speeds(page)).toEqual([60, 90]);
   });
 
+  // Drawing the page again at every step left lines on a tablet (K70).
+  test("the knob is a layer of its own and keeps to the slider", async ({ page }) => {
+    await openEditor(page, "train");
+    const session = await page.context().newCDPSession(page);
+    const widths: number[] = [];
+    session.on("LayerTree.layerTreeDidChange", ({ layers = [] }) => {
+      widths.splice(0, widths.length, ...layers.map(({ width }) => width));
+    });
+    await session.send("LayerTree.enable");
+    const knob = page.locator(".bc-knob");
+    const width = await knob.evaluate((it: HTMLElement) => it.offsetWidth);
+
+    const box = await page.locator(".bc-slider").boundingBox();
+    await page.locator(".bc-slider input").press("End");
+    const end = await knob.boundingBox();
+    if (!box || !end) throw new Error("no slider");
+    expect(end.x + end.width).toBeCloseTo(box.x + box.width, 0);
+    // The browser tells its layers only after something has changed.
+    // The layer of the knob includes its outline.
+    const small = () => widths.filter((it) => it >= width && it < box.width / 2);
+    await expect.poll(small).toHaveLength(1);
+  });
+
   test("works with a keyboard", async ({ page }) => {
     await openEditor(page, "train");
     const input = page.locator(".bc-slider input");

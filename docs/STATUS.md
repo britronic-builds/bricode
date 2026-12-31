@@ -115,6 +115,7 @@ Sessions note here what they notice outside their work package.
   the same general picture with one to three dots.
 - The stacks (K64) show the first round of a chain. From the second round on, a command at the
   end of the row can hold back the first one for the minimum time.
+- Whether the lines at the speed slider are gone on a Fire tablet (K70) has to be tried there.
 - Home screen and full screen (K56) were checked with Chromium on a PC only.
 - The browser test "one tap to driving by hand, one tap back" (`swap.spec.ts`) and "an
   action that waits for the child counts as waiting" (`level1.spec.ts`) fail now and then.
